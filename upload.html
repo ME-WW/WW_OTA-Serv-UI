@@ -14,12 +14,12 @@ const upHead=()=>crumb('releases','Релизы')+head('Загрузить па�
 V.upload=['Загрузка','operator','releases',()=>upHead()+`<div class="drop" id="drop" style="max-width:720px"><h2 style="margin-bottom:8px">Перетащите пакет сюда</h2><p class="sec" style="margin:0 auto 16px">Один файл .otapkg. Потом выберете, кому его выпустить.</p><a class="btn primary" href="#upload-target">Выбрать файл</a></div>`];
 let choice=null,groupSel='';
 function targetView(){
-  const c=choice||(U.screen==='upload-group'?'group':'all'),x=reach(PKG);
+  const c=choice||(U.screen==='upload-group'?'group':'all');
   return upHead()+`<form class="panel pad" style="max-width:720px" id="up">
   <dl class="facts inline-facts" style="margin-bottom:16px"><div><dt>Файл</dt><dd class="id">${PKG.file}</dd></div><div><dt>Модель</dt><dd>${PKG.model}</dd></div><div><dt>Версия</dt><dd><span class="id">${PKG.version}</span>, код ${PKG.code}</dd></div><div><dt>Ревизии плат</dt><dd>${PKG.revs.join(', ')}</dd></div></dl>
-  ${gap('предварительная проверка пакета','<p class="sec">Чтобы показать модель, версию и число получателей до выпуска, нужен запрос проверки пакета без публикации, или панель должна сама читать манифест.</p>')}
+  ${gap('предварительная проверка пакета','<p class="sec">Чтобы показать модель и версию до выпуска, нужен запрос проверки пакета без публикации, или панель должна сама читать манифест.</p>')}
   <fieldset style="border:0;padding:0;margin:0"><legend class="flabel" style="margin-bottom:8px">Кому выпустить</legend>
-  <label class="choice"><input type="radio" name="t" value="all" ${c==='all'?'checked':''}><span><b>Все устройства модели</b><br><span class="sec">${devs(x.n)} ${PKG.model} получат релиз, когда выйдут на связь.</span></span></label>
+  <label class="choice"><input type="radio" name="t" value="all" ${c==='all'?'checked':''}><span><b>Все устройства модели</b><br><span class="sec">Релиз будет предлагаться устройствам ${PKG.model}, когда они выйдут на связь.</span></span></label>
   <label class="choice"><input type="radio" name="t" value="group" ${c==='group'?'checked':''}><span><b>Группа</b><br><span class="sec">Сначала проверить на тестовых устройствах. Потом «Выпустить для всех».</span></span></label></fieldset>
   ${c==='group'?`<div style="margin:12px 0"><div class="field"><label for="grp">Группа</label><select id="grp">${GROUPS.map(g=>opt(g.id,`${g.name}, ${devs(g.serials.length)}`,groupSel||GROUPS[0].id)).join('')}${opt('new','Создать новую группу здесь',groupSel)}</select></div>
     ${groupSel==='new'?`<div class="field"><label for="gname">Название новой группы</label><input id="gname" placeholder="Тестовый стенд, Львов"></div>${serialField('gser','')}`:(()=>{const g=groupBy(groupSel)||GROUPS[0],p=parseSerials(g.serials.join('\n'));return serialSummary(p)+(p.models.some(m=>m[0]!==PKG.model)?note('warn','warn','В группе есть устройства другой модели',`Релиз ${PKG.model} получат только устройства этой модели.`):'')})()}</div>`:''}

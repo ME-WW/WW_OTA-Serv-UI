@@ -35,7 +35,7 @@ function releaseView(){
   return crumb('releases','Релизы')+head(`<span>${r.model} ${r.version}</span>${S(r.status,'','lg')}${targetBadge(r).replace('class="st ','class="st lg ')}`,actions,`${targetText(r)}. Загружен ${dt(r.date)}.`)+staleNote()+
   (retired?note('idle','slash','Релиз отозван','Устройства его больше не получают. Обновившиеся остались на этой версии.'):
     badPc>2&&c.rolled_back+c.failed>=2?note('bad','x',`Откаты и сбои у ${badPc.toLocaleString('ru-RU',{maximumFractionDigits:1})}% пытавшихся`,`${c.rolled_back+c.failed} из ${fmt(tried)}. Релиз продолжает выдаваться, в том числе тем же устройствам после отката. Если причина не ясна, отзовите его.`,act('Отозвать релиз','operator','retire','danger sm',r.id)):'')+
-  `<section class="panel pad" style="margin-bottom:16px" aria-label="Ход обновления"><div class="head" style="margin:0"><h2>Ход обновления</h2>${fresh()}</div>${progress(c)}<p class="sm muted" style="margin:8px 0 0">${retired?'Отозванный релиз никто не ждёт.':'«Ждут»: ещё не обновились. Не выходили на связь или обновляются сейчас.'}</p></section>`+
+  `<section class="panel pad" style="margin-bottom:16px" aria-label="Ход обновления"><div class="head" style="margin:0"><h2>Ход обновления</h2>${fresh()}</div>${progress(c)}<p class="sm muted" style="margin:8px 0 0">Только устройства, уже сообщившие результат. Сколько ещё получат релиз, сервис не знает.</p></section>`+
   (retired?'':ruleBox())+
   (r.target==='group'?members(r):'')+
   `<section class="panel pad" style="margin-bottom:24px" aria-label="Параметры пакета"><dl class="facts inline-facts">

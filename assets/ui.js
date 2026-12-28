@@ -68,7 +68,7 @@ const fresh=()=>`<span class="fresh">${ic('spin')}${U.state==='stale'?'данн�
 const targetBadge=r=>r.target==='all'?S('t_all'):S('t_group');
 const targetText=r=>r.target==='all'?'Все устройства модели':`Группа «${esc(groupBy(r.group).name)}»`;
 const ruleBox=()=>`<p class="rule">${ic('info')}<span><b>Кто какую прошивку получает.</b> ${RULE}</span></p>`;
-const PARTS=[['confirmed','Обновились','ok-fill'],['waiting','Ждут','idle-fill'],['rolled_back','Откат','warn-fill'],['failed','Сбой','bad-fill']];
+const PARTS=[['confirmed','Обновились','ok-fill'],['rolled_back','Откат','warn-fill'],['failed','Сбой','bad-fill']];
 function progress(c){
   const on=PARTS.filter(p=>c[p[0]]);
   return `<div class="stacked" role="img" aria-label="${PARTS.map(p=>`${p[1]}: ${c[p[0]]}`).join(', ')}">${on.map(p=>`<i class="${p[0]}" style="flex:${c[p[0]]} 1 0;background-color:var(--${p[2]})" title="${p[1]}: ${c[p[0]]}"></i>`).join('')||'<i style="flex:1;background:var(--idle-bg)"></i>'}</div>
@@ -76,14 +76,6 @@ function progress(c){
 }
 /* пакет, который «читается» на экране загрузки */
 const PKG={file:'fw-esp32s3-1.5.0.otapkg',model:'esp32-s3',version:'1.5.0',code:15,revs:[1,2],size:1165312};
-/* кто получит релиз «для всех»: совместимые, с меньшей версией и не из тестовых групп этой модели */
-function reach(r){
-  const tests=R.filter(x=>x!==r&&x.model===r.model&&x.status==='ready'&&x.target==='group');
-  const listed=new Set(tests.flatMap(relSerials));
-  const fit=D.filter(d=>d.model===r.model&&d.status!=='blocked'&&d.version&&r.revs.includes(d.rev)&&codeOf(d.model,d.version)<r.code);
-  return {n:fit.filter(d=>!listed.has(d.serial)).length,listed:fit.filter(d=>listed.has(d.serial)).length,offline:fit.filter(d=>!listed.has(d.serial)&&d.seen>1440).length};
-}
-
 /* ===== Списки серийных номеров ===== */
 function parseSerials(text){
   const all=text.split(/[\s,;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean),set=[...new Set(all)];
@@ -155,12 +147,12 @@ const DLG={};
 const foot=(ok,cls='primary',dis=false)=>`<div class="d-foot"><button class="btn" data-close autofocus>Отмена</button><button class="btn ${cls}" data-ok ${dis?'disabled':''}>${ok}</button></div>`;
 const confirmField=(word,label)=>`<div class="field"><label for="cf">${label}: <span class="id">${word}</span></label><input id="cf" class="id" autocomplete="off" spellcheck="false" data-confirm="${word}"></div>`;
 const simple=(title,body,ok,cls,done,word,label,goto)=>({title,body:body+(word?confirmField(word,label):''),foot:foot(ok,cls,!!word),done,goto});
-const reachText=r=>{const x=reach(r);return `<div class="effect"><b class="big">${devs(x.n)}</b><br><span class="sec">${r.model} с версией ниже ${r.version}. Из них ${fmt(x.offline)} не выходили на связь больше суток и получат релиз позже.</span>${x.listed?`<br><span class="sec">${devs(x.listed)} из тестовых групп продолжат получать тестовый релиз.</span>`:''}</div>
-  <p>Релиз получит каждое подходящее устройство, когда выйдет на связь. Автоостановки нет: если пойдут откаты, релиз нужно отозвать вручную.</p>`};
+const reachText=r=>`<p>Релиз будет предлагаться каждому устройству модели ${r.model} с версией ниже ${r.version}, когда оно выйдет на связь. Сколько устройств его получат и когда, сервис не знает.</p>
+  <p>Устройства из тестовых групп продолжат получать тестовый релиз. Автоостановки нет: если пойдут откаты, релиз нужно отозвать вручную.</p>`;
 DLG.publish=['Выпустить пакет для всех','operator',()=>simple(`Выпустить ${PKG.model} ${PKG.version} для всех?`,reachText(PKG),'Выпустить для всех','solid-danger','Релиз выпускается',PKG.version,'Введите версию','upload-progress')];
 DLG['publish-all']=['Выпустить тестовый релиз для всех','operator',a=>{const r=R[+a||0];return simple(`Выпустить ${r.model} ${r.version} для всех?`,reachText(r),'Выпустить для всех','solid-danger',`Релиз ${r.version} выпущен для всех`,r.version,'Введите версию')}];
 DLG.retire=['Отозвать релиз','operator',a=>{const r=R[+a||0],c=countsOf(r),going=ATT.filter(x=>x.r===r&&x.state==='installing').length;
-  return simple(`Отозвать ${r.model} ${r.version}?`,`<p>Устройства перестанут получать этот релиз. ${devs(c.waiting)} из ожидающих его не получат.</p>
+  return simple(`Отозвать ${r.model} ${r.version}?`,`<p>Устройства перестанут получать этот релиз.</p>
   <ul><li>Начатую установку (${going}) отзыв не прервёт.</li><li>Обновившиеся (${fmt(c.confirmed)}) останутся на ${r.version}. Исправить их можно только новым релизом с большим кодом версии.</li></ul><p>Вернуть отозванный релиз нельзя.</p>`,'Отозвать релиз','solid-danger','Релиз отозван',r.version,'Введите версию')}];
 DLG.block=['Заблокировать устройство','admin',a=>simple(`Заблокировать ${a||HERO.device}?`,'<p>Сервер перестанет принимать запросы этого устройства: оно не получит обновления и не пришлёт статусы. Прошивка на нём продолжит работать. Блокировку можно снять.</p>','Заблокировать','solid-danger','Устройство заблокировано')];
 DLG.unblock=['Разблокировать устройство','admin',a=>simple(`Разблокировать ${a||HERO['device-blocked']}?`,'<p>Сервер снова будет принимать запросы устройства. При выходе на связь оно получит положенную ему прошивку.</p>','Разблокировать','primary','Устройство разблокировано')];
