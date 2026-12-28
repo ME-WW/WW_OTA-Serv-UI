@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Группы · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+V.groups=['Группы','viewer','groups',()=>head('Группы',go('Создать группу','operator','group-new'),'Именованные списки серийных номеров. Группе можно выпустить тестовый релиз.')+
+  table([['Название'],['Номеров','num'],['Ещё не выходили','num'],['Действующий релиз'],['Создана'],['']],GROUPS.map(g=>{const p=parseSerials(g.serials.join('\n')),a=activeReleasesOf(g);
+    return{c:[`<a href="#group" data-id="${g.id}">${esc(g.name)}</a>`,fmt(g.serials.length),fmt(p.unknown.length),a.map(r=>`<a class="id" href="#release" data-rel="${r.id}">${r.model} ${r.version}</a>`).join('<br>')||'<span class="muted">нет</span>',timeCell(g.created),
+      can('operator')?(a.length?'<span class="sm muted">Удалить нельзя: есть релиз</span>':act('Удалить','operator','group-delete','danger sm',g.id)):'']}}),
+    {skel:4,emptyTitle:'Групп пока нет',emptyText:'Создайте группу тестовых устройств, чтобы проверять прошивку до выпуска для всех.',emptyAction:go('Создать группу','operator','group-new')})];
+start('groups');
+</script>
+</body>
+</html>

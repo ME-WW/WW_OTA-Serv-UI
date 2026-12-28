@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Загрузка пакета · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+const upHead=()=>crumb('releases','Релизы')+head('Загрузить пакет','','Пакет .otapkg содержит подписанный манифест и зашифрованный образ. Сервис не меняет образ.');
+V.upload=['Загрузка','operator','releases',()=>upHead()+`<div class="drop" id="drop" style="max-width:720px"><h2 style="margin-bottom:8px">Перетащите пакет сюда</h2><p class="sec" style="margin:0 auto 16px">Один файл .otapkg. Потом выберете, кому его выпустить.</p><a class="btn primary" href="#upload-target">Выбрать файл</a></div>`];
+let choice=null,groupSel='';
+function targetView(){
+  const c=choice||(U.screen==='upload-group'?'group':'all'),x=reach(PKG);
+  return upHead()+`<form class="panel pad" style="max-width:720px" id="up">
+  <dl class="facts inline-facts" style="margin-bottom:16px"><div><dt>Файл</dt><dd class="id">${PKG.file}</dd></div><div><dt>Модель</dt><dd>${PKG.model}</dd></div><div><dt>Версия</dt><dd><span class="id">${PKG.version}</span>, код ${PKG.code}</dd></div><div><dt>Ревизии плат</dt><dd>${PKG.revs.join(', ')}</dd></div></dl>
+  ${gap('предварительная проверка пакета','<p class="sec">Чтобы показать модель, версию и число получателей до выпуска, нужен запрос проверки пакета без публикации, или панель должна сама читать манифест.</p>')}
+  <fieldset style="border:0;padding:0;margin:0"><legend class="flabel" style="margin-bottom:8px">Кому выпустить</legend>
+  <label class="choice"><input type="radio" name="t" value="all" ${c==='all'?'checked':''}><span><b>Все устройства модели</b><br><span class="sec">${devs(x.n)} ${PKG.model} получат релиз, когда выйдут на связь.</span></span></label>
+  <label class="choice"><input type="radio" name="t" value="group" ${c==='group'?'checked':''}><span><b>Группа</b><br><span class="sec">Сначала проверить на тестовых устройствах. Потом «Выпустить для всех».</span></span></label></fieldset>
+  ${c==='group'?`<div style="margin:12px 0"><div class="field"><label for="grp">Группа</label><select id="grp">${GROUPS.map(g=>opt(g.id,`${g.name}, ${devs(g.serials.length)}`,groupSel||GROUPS[0].id)).join('')}${opt('new','Создать новую группу здесь',groupSel)}</select></div>
+    ${groupSel==='new'?`<div class="field"><label for="gname">Название новой группы</label><input id="gname" placeholder="Тестовый стенд, Львов"></div>${serialField('gser','')}`:(()=>{const g=groupBy(groupSel)||GROUPS[0],p=parseSerials(g.serials.join('\n'));return serialSummary(p)+(p.models.some(m=>m[0]!==PKG.model)?note('warn','warn','В группе есть устройства другой модели',`Релиз ${PKG.model} получат только устройства этой модели.`):'')})()}</div>`:''}
+  <div class="actions" style="margin-top:16px">${c==='all'?`<button type="button" class="btn primary" data-dlg="publish">Выпустить для всех…</button>`:`<a class="btn primary" href="#upload-progress" data-q="to=group">Выпустить для группы</a>`}<a class="btn" href="#upload">Отмена</a></div></form>`;
+}
+V['upload-target']=['Загрузка','operator','releases',targetView];
+V['upload-group']=['Загрузка','operator','releases',targetView];
+document.addEventListener('change',e=>{if(e.target.name==='t'){choice=e.target.value;render();const i=document.querySelector(`input[name=t][value=${choice}]`);if(i)i.focus()}else if(e.target.id==='grp'){groupSel=e.target.value;render();$('#grp').focus()}});
+V['upload-progress']=['Загрузка','operator','releases',()=>upHead()+`<section class="panel pad" style="max-width:720px"><div class="head" style="margin-bottom:12px"><span class="id">${PKG.file}</span><span>70%</span></div><div class="progress" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Отправка файла"><i style="width:70%"></i></div>
+<p class="sec sm" style="margin-top:8px">Передано 796 КиБ из 1,11 МиБ. Релиз появится, только если сервер примет подпись, размер и хеш.</p><div class="actions"><a class="btn" href="#upload">Отменить</a><a class="btn quiet" href="#${Q.get('to')==='group'?'upload-ok-group':'upload-ok'}">Прототип: пакет принят</a><a class="btn quiet" href="#upload-hash_mismatch">Прототип: отказ</a></div></section>`];
+const accepted=group=>()=>upHead()+note('ok','check',group?'Релиз выпущен для группы':'Релиз выпущен для всех',group?`Его получат устройства группы «${esc(GROUPS[0].name)}», когда выйдут на связь.`:'Устройства будут получать его по мере выхода на связь. Следите за откатами.')+
+  `<section class="panel pad" style="max-width:720px"><ul class="checks"><li>${S('k_active').replace('Действует','Пройдено')}<span>Подпись манифеста, ключ <span class="id">prod-2026-b</span></span></li><li>${S('k_active').replace('Действует','Пройдено')}<span>Размер образа: ${fmt(PKG.size)} байт</span></li><li>${S('k_active').replace('Действует','Пройдено')}<span>SHA-256 совпадает с манифестом</span></li></ul>
+  <div class="actions" style="margin-top:16px"><a class="btn primary" href="#releases">К релизам</a><a class="btn" href="#upload">Загрузить ещё</a></div></section>`;
+V['upload-ok']=['Загрузка','operator','releases',accepted(false)];
+V['upload-ok-group']=['Загрузка','operator','releases',accepted(true)];
+const REJ={
+  unknown_model:['неизвестная модель устройства','Модели из манифеста нет в справочнике, поэтому пакет некому выдавать.','Администратор добавляет модель в разделе «<a href="#models">Модели</a>». Если код в манифесте ошибочен, соберите пакет заново.'],
+  bad_signature:['подпись манифеста неверна','Манифест изменён после подписания или подписан другим ключом.','Соберите и подпишите пакет заново.'],
+  unknown_key:['неизвестный ключ подписи','Ключа из манифеста нет среди действующих открытых ключей.','Администратор должен добавить открытый ключ в разделе «Ключи», либо подпишите пакет действующим ключом.'],
+  size_mismatch:['размер образа не совпадает с манифестом','Файл образа обрезан или заменён после подписания.','Соберите пакет заново в конвейере.'],
+  hash_mismatch:['хеш образа не совпадает с манифестом','Образ повреждён или заменён после подписания.','Соберите пакет заново. Если ошибка повторится, проверьте, не меняет ли образ шаг после подписи.'],
+  bad_package:['это не пакет прошивки','В архиве нет manifest.cose и image.bin, или файл повреждён.','Выберите файл .otapkg, который выдал конвейер.'],
+  conflict:['такая версия уже есть','Для этой модели релиз с таким кодом версии уже загружен. Код версии только растёт.','Увеличьте код версии и соберите пакет заново.'],
+  too_large:['пакет слишком большой','Файл превышает ограничение сервера.','Проверьте, тот ли файл выбран.']
+};
+Object.entries(REJ).forEach(([code,r])=>V['upload-'+code]=['Загрузка','operator','releases',()=>upHead()+
+  note('bad','x',`Пакет отклонён: ${r[0]}`,`${r[1]} Релиз не создан, устройства ничего не получат.`)+
+  `<section class="panel pad" style="max-width:720px"><dl class="facts"><div><dt>Файл</dt><dd class="id">${PKG.file}</dd></div><div><dt>Что сделать</dt><dd>${r[2]}</dd></div><div><dt>Код ответа сервера</dt><dd class="id">${code==='conflict'?'409':code==='unknown_model'?'422':code==='too_large'?'413':'422 '+code}</dd></div></dl><div class="actions" style="margin-top:16px"><a class="btn primary" href="#upload">Выбрать другой файл</a></div></section>`]);
+start('upload');
+</script>
+</body>
+</html>

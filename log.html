@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Журнал устройств · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/log-data.js"></script>
+<script>
+/* ===== Журнал ===== Имена фильтров совпадают с параметрами GET /api/v1/logs */
+const KEYS=['from','to','level','event','serial','hw_model','release','deployment_id','q'];
+const NAMES={from:'С',to:'По',level:'Уровень',event:'Событие',serial:'Устройство',hw_model:'Модель',release:'Релиз',deployment_id:'Попытка',q:'Текст'};
+const SRC={service:'Сервис',device:'Устройство'};
+const LVL={info:'Инфо',warning:'Предупреждение',error:'Ошибка'};
+const lf={period:Q.get('period')||(Q.get('from')||Q.get('to')?'custom':'24h')};
+KEYS.forEach(k=>lf[k]=Q.get(k)||'');
+let shown=100,openId=Q.get('entry')||'';
+pageParams=()=>{const p=new URLSearchParams({period:lf.period});KEYS.forEach(k=>{if(lf[k]&&(lf.period==='custom'||(k!=='from'&&k!=='to')))p.set(k,lf[k])});if(openId)p.set('entry',openId);return p};
+const visible=()=>LOG;
+const haystack=e=>[e.message,e.event,EV[e.event][1],e.device_serial,e.release_version,e.request_id,e.deployment_id,JSON.stringify(e.details)].join(' ').toLowerCase();
+function matches(){
+  const {from,to}=range(lf),q=lf.q.trim().toLowerCase(),sn=lf.serial.trim().toLowerCase();
+  return visible().filter(e=>(!from||e.at>=from)&&(!to||e.at<=to)&&(!lf.level||e.level===lf.level)&&(!lf.event||e.event===lf.event)&&
+    (!sn||(e.device_serial||'').toLowerCase().includes(sn))&&(!lf.hw_model||e.hw_model===lf.hw_model)&&(!lf.release||e.release_version===lf.release.trim())&&
+    (!lf.deployment_id||e.deployment_id===lf.deployment_id)&&(!q||haystack(e).includes(q)));
+}
+const hms=d=>`${short(d)}:${p2(d.getSeconds())}`;
+const chipValue=k=>k==='level'?LVL[lf[k]]||lf[k]:k==='event'?(EV[lf[k]]?EV[lf[k]][1]:lf[k]):k==='deployment_id'?lf[k].slice(0,8)+'…':lf[k].replace('T',' ');
+function chips(){
+  const items=[];
+  if(lf.period!=='custom')items.push(['period','Период',PERIODS.find(p=>p[0]===lf.period)[1],lf.period!=='all']);
+  KEYS.forEach(k=>{if(lf[k]&&(lf.period==='custom'||(k!=='from'&&k!=='to')))items.push([k,NAMES[k],chipValue(k),true])});
+  return chipsHtml(items,lf.period!=='24h'||KEYS.some(k=>lf[k]&&k!=='from'&&k!=='to'));
+}
+const select=(k,label,items)=>`<select data-lf="${k}" aria-label="${label}">${opt('',label,lf[k])}${items.map(i=>opt(i[0],i[1],lf[k])).join('')}</select>`;
+const input=(k,label,ph,attr)=>`<input data-lf="${k}" aria-label="${label}" placeholder="${ph}" value="${esc(lf[k])}" ${attr}>`;
+function filterBar(){
+  const events=Object.entries(EV).filter(([,v])=>v[0]!=='user').map(([k,v])=>[k,v[1]]);
+  return periodBar(lf)+`<div class="filters tight">${input('q','Поиск по тексту','Поиск по тексту ( / )','class="search" id="q" type="search"')}
+  ${select('level','Все уровни',Object.entries(LVL))}${select('event','Все события',events)}</div>
+  <div class="filters">${input('serial','Серийный номер устройства','Серийный номер','type="text" style="width:170px"')}
+  ${select('hw_model','Все модели',MODELS.map(m=>[m.code,m.code]))}${input('release','Версия релиза','Версия релиза','type="text" class="ver"')}</div>`;
+}
+const rowOf=e=>({attr:`data-entry="${e.id}" data-level="${e.level}"`,c:[`<time class="nowrap" title="${dt(e.at)}">${hms(e.at)}</time>`,S('l_'+e.level),
+  `<button class="ev" data-entry="${e.id}">${label(e)}</button><span class="msg">${esc(e.message===label(e)?e.event:e.message)}</span>`,
+  SRC[e.source],
+  e.device_serial?`<span class="id nowrap">${e.device_serial}</span>`:'<span class="muted">—</span>',
+  e.release_version?`<span class="id">${e.release_version}</span><span class="sub2">${e.hw_model}</span>`:'<span class="muted">—</span>']});
+let current=[];
+V.log=['Журнал устройств','viewer','log',()=>{
+  current=U.state==='empty'||U.state==='nomatch'?[]:matches();
+  const ready=U.state!=='load'&&U.state!=='error';
+  return head('Журнал устройств',`<button class="btn" data-do="refresh">${ic('spin')}Обновить</button><button class="btn primary" data-do="export" ${ready&&current.length?'':'disabled'}>${ic('down')}Экспорт</button>`,
+    `События устройств и сервиса обновлений, включая историю обновлений. Данные на ${U.state==='stale'?'14:31':'14:32'}. Действия людей — <a href="#audit">отдельно</a>.`)+staleNote()+
+  filterBar()+chips()+`<p class="sm muted" role="status">${ready?`Найдено записей: ${fmt(current.length)}`:'&nbsp;'}</p>`+
+  gap('число найденных записей','<p class="sec">Список отдаёт только страницу и <span class="id">next_cursor</span>. Для «найдено N», числа строк экспорта и процента выгрузки нужен счётчик.</p>')+
+  table([['Время'],['Уровень'],['Событие'],['Источник'],['Устройство'],['Релиз']],current.slice(0,shown).map(rowOf),{cls:'log',sticky:true,caption:'Журнал, новые записи сверху',
+    emptyTitle:'Журнал пока пуст',emptyText:'Записи появятся, когда устройства начнут выходить на связь.',
+    nomatch:blank('Ничего не найдено','Расширьте период или уберите часть фильтров.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),foot:moreFoot(shown,current.length,'more',100)});
+}];
+
+/* ---- подробности события ---- */
+const relIdx=e=>{const r=relBy(e.hw_model,e.release_version);return r?r.id:0};
+function showEntry(id){
+  const e=visible().find(x=>x.id===id);if(!e)return false;
+  openId=id;
+  const chain=e.deployment_id?visible().filter(x=>x.deployment_id===e.deployment_id).reverse():[];
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v||'<span class="muted">—</span>'}</dd>`;
+  const mono=v=>v?`<span class="id">${esc(v)}</span>`:'';
+  const d=$('#dlg');d.className='drawer';d.dataset.id='entry';
+  d.innerHTML=`<div class="d-head"><div class="head" style="margin:0"><h2 id="dlg-title">${label(e)}</h2>${S('l_'+e.level,'','lg')}</div></div><div class="d-body"><p style="margin-top:8px">${esc(e.message)}</p>
+  <dl class="kv">${row('Номер записи',mono(e.id))}${row('Время',`${dt(e.at)}:${p2(e.at.getSeconds())}<br><span class="id muted">${e.at.toISOString()}</span>`)}${row('Источник',`${SRC[e.source]} <span class="id muted">${e.source}</span>`)}${row('Уровень',`${LVL[e.level]} <span class="id muted">${e.level}</span>`)}${row('Событие',mono(e.event))}
+  ${row('Устройство',e.device_serial?`<a class="id" href="${url('device',{sn:e.device_serial})}">${e.device_serial}</a>`:'')}${row('Модель',e.hw_model)}
+  ${row('Релиз',e.release_version?`<a class="id" href="${url('release',{rel:relIdx(e)})}">${e.release_version}</a>`:'')}${row('Попытка',mono(e.deployment_id))}${row('Запрос',mono(e.request_id))}</dl>
+  <h3 style="margin-bottom:6px">Подробности</h3><pre class="json">${esc(JSON.stringify(e.details,null,2))}</pre>
+  ${chain.length?`<h3 style="margin-bottom:8px">Цепочка попытки, ${chain.length} ${plural(chain.length,'событие','события','событий')}</h3><ol class="chain">${chain.map(x=>`<li data-level="${x.level}" ${x.id===e.id?'aria-current="true"':''}><button data-chain="${x.id}">${label(x)}</button><span>${hms(x.at)}, ${SRC[x.source].toLowerCase()}${x.level!=='info'?', '+LVL[x.level].toLowerCase():''}${x.details.error?', '+x.details.error:''}</span></li>`).join('')}</ol>`:'<p class="muted">Событие не связано с обновлением, цепочки нет.</p>'}
+  </div><div class="d-foot">${chain.length?`<button class="btn" data-only="${e.deployment_id}">Только эта цепочка в журнале</button>`:''}<button class="btn" data-do="copy-entry">Копировать JSON</button><button class="btn primary" data-close autofocus>Закрыть</button></div>`;
+  if(!d.open)d.showModal();
+  d.scrollTop=0;d.querySelector('[data-close]').focus({preventScroll:true});
+  syncUrl();
+  return true;
+}
+const COLS=['id','at','source','level','event','device_serial','hw_model','release_version','deployment_id','request_id','message','details'];
+const plain=e=>{const o={};COLS.forEach(c=>{if(e[c]!==undefined&&e[c]!=='')o[c]=c==='at'?e.at.toISOString():e[c]});return o};
+const apply=keep=>{shown=100;openId='';syncUrl();render(keep)};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,tr[data-entry]');if(!t)return;const d=t.dataset;
+  if(d.period){lf.period=d.period;if(d.period==='custom'){lf.from=lf.from||'2026-12-27T00:00';lf.to=lf.to||'2026-12-28T14:32'}apply()}
+  else if(d.unset){if(d.unset==='period')lf.period='all';else lf[d.unset]='';apply()}
+  else if(d.do==='reset'){KEYS.forEach(k=>lf[k]='');lf.period='24h';U.state='data';$('#p-state').value='data';apply()}
+  else if(d.entry)showEntry(d.entry);
+  else if(d.chain)showEntry(d.chain);
+  else if(d.only){closeDlg();KEYS.forEach(k=>lf[k]='');lf.deployment_id=d.only;lf.period='all';apply()}
+  else if(d.do==='more'){shown+=100;render()}
+  else if(d.do==='refresh'){render();toast('Журнал обновлён')}
+  else if(d.do==='export')exportDialog({title:'Экспорт журнала устройств',rows:current.slice(),cols:COLS,record:plain,prefix:'ota-log',
+    });
+  else if(d.do==='copy-entry'){const x=LOG.find(x=>x.id===openId);if(navigator.clipboard)navigator.clipboard.writeText(JSON.stringify(plain(x),null,2)).catch(()=>{});toast('Скопировано')}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.lf;if(k&&(e.target.tagName==='SELECT'||e.target.type==='datetime-local')){lf[k]=e.target.value;apply()}});
+let typeT;
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.lf;if(k&&t.tagName==='INPUT'&&t.type!=='datetime-local'){lf[k]=t.value;clearTimeout(typeT);typeT=setTimeout(()=>apply(true),200)}});
+setTimeout(()=>{const d=$('#dlg');d.addEventListener('close',()=>{if(d.dataset.id==='entry'&&openId){openId='';syncUrl()}});if(openId)showEntry(openId)});
+start('log');
+</script>
+</body>
+</html>

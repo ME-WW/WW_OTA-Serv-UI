@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нет прав · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+V.forbidden=['Нет прав','any','none',()=>`<div class="panel">${blank('Недостаточно прав',`Роль ${U.role} не позволяет открыть эту страницу. Обратитесь к администратору.`,'<a class="btn" href="#devices">К устройствам</a>')}</div>`];
+start('forbidden');
+</script>
+</body>
+</html>

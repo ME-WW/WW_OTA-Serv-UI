@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Регистрация устройства · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+function registerView(err){
+  return crumb('devices','Устройства')+head('Регистрация устройства','','Сервис выдаст устройству сертификат по запросу на подпись.')+
+  `<form class="panel pad" style="max-width:560px" data-go="registered">
+  <div class="field"><label for="sn">Серийный номер</label><input id="sn" class="id" value="${err?'WW-S3-001042':''}" placeholder="WW-S3-005902" ${err?'aria-invalid="true" aria-describedby="sn-e"':''}>${err?`<span class="err" id="sn-e">${ic('x')}Устройство с таким номером уже есть.</span>`:''}</div>
+  <div class="field"><label for="mdl">Модель</label><select id="mdl">${modelOpts()}</select></div>
+  <div class="field"><label for="rev">Ревизия платы</label><input id="rev" type="number" min="0" value="2" style="width:120px"><span class="hint">Целое число. От неё зависит, какие релизы подойдут устройству.</span></div>
+  <fieldset class="field" style="border:0;padding:0;margin:0 0 16px"><legend class="flabel">Как устройство получает прошивку</legend>
+    <label class="radio"><input type="radio" name="tr" checked> <span>Сеть<br><span class="sm muted">Скачивает само по Wi-Fi или LAN</span></span></label>
+    <label class="radio"><input type="radio" name="tr"> <span>BLE<br><span class="sm muted">Через мобильное приложение</span></span></label></fieldset>
+  <div class="field"><label for="csr">Запрос на сертификат (CSR, файл PEM)</label><input id="csr" type="file" accept=".pem,.csr"><span class="hint">Приватный ключ остаётся на устройстве. Не загружайте его в панель.</span></div>
+  <div class="actions"><button class="btn primary">Зарегистрировать устройство</button><a class="btn" href="#devices">Отмена</a></div></form>`;
+}
+V.register=['Регистрация устройства','admin','devices',()=>registerView(false)];
+V['register-conflict']=['Регистрация: номер занят','admin','devices',()=>registerView(true)];
+V.registered=['Регистрация: готово','admin','devices',()=>head('Устройство зарегистрировано')+
+  note('ok','check','WW-S3-005902 добавлено в реестр','Скачайте сертификат и запишите его на устройство.')+
+  note('warn','warn','Сертификат показывается здесь один раз','API не позволяет получить его повторно. Сохраните файл до ухода со страницы.')+
+  `<div class="actions"><button class="btn primary" data-do="cert">${ic('down')}Скачать сертификат</button><a class="btn" href="#register">Зарегистрировать ещё</a><a class="btn quiet" href="#devices">К списку устройств</a></div>`];
+start('register');
+</script>
+</body>
+</html>

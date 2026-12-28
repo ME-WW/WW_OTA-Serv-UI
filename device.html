@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карточка устройства · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+function track(d){
+  const names=['Получило задание','Скачивание','Скачано','Установка','Обновилось'];
+  const icons=['box','down','box','spin','dot'];
+  let at=STEPS.indexOf(d.state),broke=null;
+  if(d.state==='rolled_back'){at=3;broke='warn-s'}
+  if(d.state==='failed'){at=ERR[d.error][0];broke='bad-s'}
+  return `<ol class="track" aria-label="Этапы обновления">${names.map((n,i)=>{
+    let c='',g=icons[i],sub='';
+    if(i<at){c='done';g='check'}
+    else if(i===at){
+      if(broke){c='broke '+broke;g=d.state==='rolled_back'?'back':'x';sub=d.state==='rolled_back'?'откат':'сбой здесь'}
+      else if(d.state==='confirmed'){c='now final';g='check'}
+      else{c='now';sub=d.state==='downloading'?d.pct+'%':''}
+    }
+    return `<li class="${c}" ${i===at?'aria-current="step"':''}><span class="node">${ic(g)}</span>${n}<em>${sub}</em>${i<at?'<span class="sr"> пройдено</span>':''}</li>`}).join('')}</ol>`;
+}
+const serial=()=>Q.get('sn')&&DEV.has(Q.get('sn'))&&U.screen==='device'?Q.get('sn'):HERO[U.screen]||HERO.device;
+/* что устройство получит, когда придёт */
+function nextPanel(d){
+  const n=nextFor(d),list=attemptsOf(d.serial);
+  let body;
+  if(n.none)body=`<p class="sec" style="margin:8px 0 0">${n.none}</p>`;
+  else{
+    const same=list[0]&&list[0].r===n.r?list[0]:null;
+    const active=same&&ACTIVE.includes(same.state);
+    body=`<div class="head" style="margin:8px 0 0"><div><a class="id big" href="#release" data-rel="${n.r.id}">${n.r.version}</a> ${targetBadge(n.r)}<p class="sec sm" style="margin:4px 0 0">Почему: ${n.why}.</p></div>
+      ${!same&&d.seen!=null?S('waiting','','lg'):''}</div>
+      ${!same?`<p class="sec sm" style="margin:8px 0 0">Ещё не приходило за этой прошивкой. Последняя связь: ${rel(d.seen)}${d.transport==='ble'?'. Получит её, когда пользователь подключится из мобильного приложения':''}.</p>`:''}
+      ${same&&['rolled_back','failed'].includes(same.state)?note('warn','warn','По правилу выдачи получит этот же релиз снова',`Релиз ${n.r.version} действует, а версия на устройстве ниже. Откат или сбой правило не учитывает: чтобы остановить повторы, отзовите релиз.`):''}
+      ${active?'<p class="sec sm" style="margin:8px 0 0">Обновление уже начато, см. ниже.</p>':''}`;
+  }
+  return `<section class="panel pad" aria-labelledby="next-h"><h2 id="next-h">Что получит при следующем выходе на связь</h2>${body}</section>`;
+}
+function attemptPanel(d){
+  const a=attemptsOf(d.serial)[0];
+  if(!a)return '';
+  const state=a.state,late=stalled(a),size=a.r.size;
+  let body='';
+  if(state==='downloading')body=`<div class="progress" role="progressbar" aria-valuenow="${a.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Скачано"><i style="width:${a.pct}%"></i></div><p class="sec sm" style="margin-top:8px">Получено ${fmt(Math.round(size*a.pct/100))} из ${fmt(size)} байт. Загрузка продолжится с этого места.</p>`;
+  if(late)body+=note('warn','clock','Ждёт выхода на связь',`Устройство не выходило на связь ${rel(d.seen)}. Показано последнее, что оно сообщило; что на нём сейчас, сервис не знает.`);
+  if(state==='rolled_back'||state==='failed'){
+    const e=ERR[a.error];
+    body=`<div class="diag"><h3>${state==='rolled_back'?'Устройство откатилось на прежнюю версию':'Обновление не установлено'}</h3>
+    <dl><dt>Что произошло</dt><dd>${e[1]}<br><span class="sm muted">Код ошибки: <span class="id">${a.error}</span></span></dd>
+    <dt>Что на устройстве</dt><dd>Работает прежняя версия <b class="id">${d.version}</b>. Последняя связь: ${rel(d.seen)}.</dd>
+    <dt>Вероятная причина</dt><dd>${e[2]}</dd>
+    <dt>Что сделать</dt><dd><ul>${e[3].map(x=>`<li>${x}</li>`).join('')}</ul></dd></dl>
+    <div class="actions"><a class="btn" href="#log" data-q="release=${a.to}&amp;hw_model=${a.model}&amp;level=error&amp;period=all">Ошибки этого релиза на других устройствах</a><a class="btn quiet" href="#log" data-q="deployment_id=${a.id}&amp;period=all">Все события этой попытки</a></div></div>`;
+  }
+  return `<section class="panel pad" aria-labelledby="upd-h">
+    <div class="head" style="margin-bottom:12px"><h2 id="upd-h">${ACTIVE.includes(state)?'Текущая попытка':'Последняя попытка'}</h2>${S(state,state==='downloading'?` ${a.pct}%`:'','lg')}</div>
+    <div class="move"><div class="ver-block"><span>${state==='confirmed'?'Было':'На устройстве'}</span><b>${a.from}</b></div>${ic('right')}<div class="ver-block"><span>${state==='confirmed'?'Стало':ACTIVE.includes(state)?'Обновляется до':'Пытались установить'}</span><b>${a.to}</b><small>код ${a.r.code}</small></div></div>
+    ${track(a)}
+    <p class="sm muted">Начато ${dt(a.offered)}${a.finished?`, завершено ${dt(a.finished)}`:''}.${state==='failed'?' Этап определён по коду ошибки.':''} <a href="#log" data-q="deployment_id=${a.id}&amp;period=all">Журнал попытки</a></p>
+    ${body}</section>`;
+}
+function deviceView(){
+  const d=DEV.get(serial());
+  if(U.state==='load')return crumb('devices','Устройства')+head('<span class="skel" style="width:240px;height:26px;display:block"></span>')+table([['Этап'],['Время']],[],{skel:6});
+  if(U.state==='error'||U.state==='nomatch'||U.state==='empty')return crumb('devices','Устройства')+`<div class="panel">${U.state==='error'?blank('Не удалось загрузить устройство','Сервер не ответил.','<button class="btn" data-do="retry">Повторить</button>'):blank('Устройство не найдено','Проверьте ссылку или найдите устройство по серийному номеру.','<a class="btn" href="#devices">К устройствам</a>')}</div>`;
+  const blocked=d.status==='blocked';
+  const actions=`<a class="btn" href="#log" data-q="serial=${d.serial}&amp;period=all">${ic('list')}История в журнале</a>`+(blocked?`<a class="btn quiet" href="#audit" data-q="q=${d.serial}&amp;period=all">Кто заблокировал</a>`:'')+(blocked?act('Разблокировать','admin','unblock','',d.serial):act('Заблокировать','admin','block','danger',d.serial));
+  const groups=GROUPS.filter(g=>g.serials.includes(d.serial));
+  return crumb('devices','Устройства')+head(`<span class="id" style="font-size:24px">${d.serial}</span>${S('d_'+d.status,'','lg')}`,actions)+staleNote()+
+    (blocked?note('bad','lock','Устройство заблокировано','Сервер отклоняет его запросы. Оно не получает обновления и не присылает статусы.'):'')+
+    `<div class="cols"><div class="stack">${nextPanel(d)}${attemptPanel(d)}
+    ${gap('хронология событий в карточке','<p class="sec">Время каждого этапа и доля скачивания на момент сбоя. Сейчас это доступно только через журнал.</p>')}
+    <p class="sec"><a href="#log" data-q="serial=${d.serial}&amp;period=all">Вся история обновлений устройства — в журнале</a></p></div>
+    <aside class="panel pad facts-panel" aria-label="Сведения об устройстве"><h3 style="margin-bottom:12px">Об устройстве</h3><dl class="facts">
+    <div><dt>Модель</dt><dd>${d.model}</dd></div><div><dt>Ревизия платы</dt><dd>${d.rev}</dd></div><div><dt>Версия прошивки</dt><dd class="id">${d.version||'неизвестна'}</dd></div><div><dt>Связь</dt><dd>${d.transport==='ble'?'BLE через мобильное приложение':'Сеть'}</dd></div>
+    <div><dt>Последняя связь</dt><dd>${rel(d.seen)}${d.seen!=null?`<br><span class="sm muted">${dt(ago(d.seen))}</span>`:''}</dd></div>
+    <div><dt>Группы</dt><dd>${groups.map(g=>`<a href="#group" data-id="${g.id}">${esc(g.name)}</a>`).join('<br>')||'<span class="muted">нет</span>'}</dd></div>
+    <div><dt>Сертификат действует до</dt><dd>28.12.2031</dd></div></dl></aside></div>`;
+}
+Object.keys(REG).filter(k=>REG[k][1]==='device').forEach(k=>V[k]=[REG[k][0],'viewer','devices',deviceView]);
+start('device');
+</script>
+</body>
+</html>

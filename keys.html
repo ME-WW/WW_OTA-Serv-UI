@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ключи · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+V.keys=['Ключи','admin','keys',()=>head('Открытые ключи манифеста',act('Добавить ключ','admin','key','primary'),'По этим ключам сервер проверяет пакеты. Приватные ключи в сервис не загружаются.')+
+  table([['Идентификатор ключа'],['Открытый ключ'],['Статус'],['']],KIDS.map(k=>({c:[`<span class="id">${k.kid}</span>`,`<span class="id muted">MFkwEwYHKoZIzj0…${k.kid.slice(-2)}==</span>`,S('k_'+k.status),k.status==='active'?act('Отозвать','admin','revoke-key','danger sm',k.kid):''],dim:k.status!=='active'})),
+  {skel:3,emptyTitle:'Ключей нет',emptyText:'Без открытого ключа сервер не примет ни один пакет.',emptyAction:act('Добавить ключ','admin','key','primary')})];
+start('keys');
+</script>
+</body>
+</html>

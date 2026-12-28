@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Релизы · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+let model='';
+const newestAll=m=>R.filter(r=>r.model===m&&r.status==='ready'&&r.target==='all').sort((a,b)=>b.code-a.code)[0];
+V.releases=['Релизы','viewer','releases',()=>{
+  const list=R.filter(r=>!model||r.model===model);
+  const num=(r,k)=>r.status==='retired'&&k==='waiting'?'<span class="muted">—</span>':fmt(countsOf(r)[k]);
+  return head('Релизы',go('Загрузить пакет','operator','upload'))+staleNote()+ruleBox()+
+  `<div class="filters"><select data-rm aria-label="Модель">${opt('','Все модели',model)}${modelOpts(model)}</select>${fresh()}</div>`+
+  table([['Релиз'],['Кому'],['Статус'],['Обновились','num'],['Ждут','num'],['Откат','num'],['Сбой','num'],['Загружен']],
+    list.map(r=>({dim:r.status==='retired',c:[
+      `<a class="id" href="#release" data-rel="${r.id}">${r.version}</a><span class="sub2">${r.model}, код ${r.code}</span>`,
+      `${targetBadge(r)}${r.target==='group'?`<span class="sub2">${esc(groupBy(r.group).name)}</span>`:newestAll(r.model)===r?'<span class="sub2">новейший для всех</span>':''}`,
+      S(r.status),num(r,'confirmed'),num(r,'waiting'),num(r,'rolled_back'),num(r,'failed'),timeCell(r.date)]})),
+    {caption:'Релизы',emptyTitle:'Релизов пока нет',emptyText:'Загрузите пакет .otapkg, который собрал конвейер.',emptyAction:go('Загрузить пакет','operator','upload')});
+}];
+document.addEventListener('change',e=>{if(e.target.hasAttribute('data-rm')){model=e.target.value;render()}});
+start('releases');
+</script>
+</body>
+</html>

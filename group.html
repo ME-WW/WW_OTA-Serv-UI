@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Группа · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+const curGroup=()=>U.screen==='group-new'?null:groupBy(Q.get('id'))||GROUPS[0];
+let shown=50;
+function groupView(){
+  const g=curGroup();
+  if(U.state==='load')return crumb('groups','Группы')+table([['Серийный номер'],['Модель'],['Версия'],['Последняя связь']],[],{skel:8});
+  if(U.state==='error'||U.state==='nomatch'||(U.state==='empty'&&g))return crumb('groups','Группы')+`<div class="panel">${U.state==='error'?blank('Не удалось загрузить группу','Сервер не ответил.','<button class="btn" data-do="retry">Повторить</button>'):blank('Группа не найдена','Возможно, её удалили.','<a class="btn" href="#groups">К группам</a>')}</div>`;
+  const edit=can('operator'),active=g?activeReleasesOf(g):[];
+  const form=edit?`<form class="panel pad" data-group-form><div class="field"><label for="gname">Название</label><input id="gname" required value="${g?esc(g.name):''}" placeholder="Тестовый стенд, Львов"></div>
+    ${serialField('gser',g?g.serials.join('\n'):'')}
+    <div class="actions">${g?(active.length?`<button type="button" class="btn primary" data-dlg="group-save" data-arg="${g.id}">Сохранить</button>`:'<button class="btn primary">Сохранить</button>'):'<button class="btn primary">Создать группу</button>'}<a class="btn" href="#groups">Отмена</a></div></form>`:'';
+  const members=g?g.serials.slice(0,shown).map(s=>{const d=DEV.get(s);return{c:[d?`<a class="id" href="#device" data-sn="${s}">${s}</a>`:`<span class="id">${s}</span>`,d?d.model:'<span class="muted">—</span>',d&&d.version?`<span class="id">${d.version}</span>`:'<span class="muted">—</span>',d?rel(d.seen):S('unknown')]}}):[];
+  return crumb('groups','Группы')+head(g?esc(g.name):'Новая группа',g&&edit?(active.length?'<button class="btn danger" disabled aria-describedby="nodel">Удалить группу</button>':act('Удалить группу','operator','group-delete','danger',g.id)):'',g?`${devs(g.serials.length)}. Создал ${g.by}.`:'')+
+    (active.length?note('info','info','Группе назначен действующий релиз',`<span id="nodel">${active.map(r=>relName(r)).join(', ')}. Удалить группу нельзя, пока релиз не отозван или не выпущен для всех. Изменения состава сразу влияют на то, кто его получит.</span>`):'')+
+    (g?`<div class="two">${form}<section>${table([['Серийный номер'],['Модель'],['Версия'],['Последняя связь']],members,{skel:6,emptyTitle:'Группа пуста',emptyText:'',foot:moreFoot(shown,g.serials.length,'more',50)})}</section></div>`:`<div style="max-width:640px">${form}</div>`);
+}
+V.group=['Группа','viewer','groups',groupView];
+V['group-new']=['Новая группа','operator','groups',groupView];
+document.addEventListener('submit',e=>{if(e.target.hasAttribute('data-group-form')){const n=parseSerials($('#gser').value).list.length;toast(!$('#gname').value.trim()?'Укажите название':!n?'Добавьте хотя бы один номер':`Группа сохранена, номеров: ${n}`)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-do=more]')){shown+=50;render()}});
+start('group');
+</script>
+</body>
+</html>

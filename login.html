@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+/* ===== Вход ===== */
+function authBox(inner){return `<div class="auth" id="content"><div class="box">${inner}</div></div>`}
+function loginView(msg='',dis=false){
+  return authBox(`<h1>Вход в панель OTA</h1><p class="sec">Обновление прошивок устройств</p>${msg}
+  <form data-go="totp"><div class="field"><label for="em">Эл. почта</label><input id="em" type="email" autocomplete="username" value="operator@example.test"></div>
+  <div class="field"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" value="example-value" ${dis?'disabled':''}></div>
+  <button class="btn primary" ${dis?'disabled':''}>Продолжить</button></form>`);
+}
+const otpForm=(err)=>`<form data-go="devices"><div class="field"><label for="otp">Код из 6 цифр</label><input class="otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" ${err?'aria-invalid="true"':''}>${err?`<span class="err">${ic('x')}Код не подошёл. Дождитесь следующего кода и введите его.</span>`:'<span class="hint">Код можно вставить из буфера целиком.</span>'}</div><button class="btn primary">Войти</button></form>`;
+function qr(){let s='',k=11;const n=25;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;let on;const corner=f(0,0)?[0,0]:f(n-7,0)?[n-7,0]:f(0,n-7)?[0,n-7]:null;
+  if(corner){const a=x-corner[0],b=y-corner[1];on=a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5)}else{k=(k*48271)%2147483647;on=k%2===0}
+  if(on)s+=`M${x} ${y}h1v1h-1z`}return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR-код для приложения-аутентификатора (заглушка)"><path fill="#000" d="${s}"/></svg>`}
+
+V.login=['Вход','any','auth',()=>loginView()];
+V['login-error']=['Вход: неверные данные','any','auth',()=>loginView(note('bad','x','Не удалось войти','Проверьте почту и пароль.'))];
+V['login-locked']=['Вход: временно заблокирован','any','auth',()=>loginView(note('bad','lock','Вход временно заблокирован','5 неудачных попыток подряд. Повторите через 15 минут.'),true)];
+V['totp-setup']=['Вход: настройка второго фактора','any','auth',()=>authBox(`<h1>Настройте второй фактор</h1><p class="sec">Отсканируйте код приложением-аутентификатором и введите 6 цифр. Это нужно сделать один раз.</p>${qr()}<p class="sm muted" style="text-align:center">Не сканируется? Ключ: <span class="id">EXAMPLE-ONLY-KEY</span></p>${otpForm()}`)];
+V.totp=['Вход: код','any','auth',()=>authBox(`<h1>Код из приложения</h1><p class="sec">Откройте приложение-аутентификатор.</p>${otpForm()}<p style="margin:12px 0 0"><a href="#login">Войти под другой учётной записью</a></p>`)];
+V['totp-error']=['Вход: неверный код','any','auth',()=>authBox(`<h1>Код из приложения</h1><p class="sec">Откройте приложение-аутентификатор.</p>${otpForm(true)}<p style="margin:12px 0 0"><a href="#login">Войти под другой учётной записью</a></p>`)];
+V.expired=['Сессия истекла','any','auth',()=>loginView(note('warn','clock','Сессия истекла','Войдите снова, и вы вернётесь на ту же страницу.'))];
+start('login');
+</script>
+</body>
+</html>

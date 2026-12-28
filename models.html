@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Модели · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+V.models=['Модели','viewer','models',()=>head('Модели',act('Добавить модель','admin','model-add','primary'),'Справочник моделей устройств. Код модели указан в манифесте пакета и при регистрации устройства, поэтому после создания не меняется.')+
+  gap('число устройств и релизов модели','<p class="sec"><span class="id">DeviceModel</span> в списке не описывает счётчики. Без них панель не покажет, можно ли удалить модель, пока сервер не ответит 409.</p>')+
+  table([['Код'],['Название'],['Устройств','num'],['Релизов','num'],['']],MODELS.map(m=>{const n=modelUse(m.code);
+    return{c:[`<span class="id">${m.code}</span>`,esc(m.name),n.devices?`<a href="#devices" data-q="hw_model=${m.code}">${fmt(n.devices)}</a>`:'0',fmt(n.releases),
+      can('admin')?`<div class="actions">${act('Переименовать','admin','model-rename','sm',m.code)}${n.devices||n.releases?'<span class="sm muted">используется, удалить нельзя</span>':act('Удалить','admin','model-delete','danger sm',m.code)}</div>`:'']}}),
+    {skel:3,emptyTitle:'Моделей пока нет',emptyText:'Без модели нельзя зарегистрировать устройство и загрузить пакет.',emptyAction:act('Добавить модель','admin','model-add','primary')})];
+start('models');
+</script>
+</body>
+</html>

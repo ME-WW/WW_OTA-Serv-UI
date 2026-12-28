@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Устройства · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+/* ===== Устройства: выходившие на связь за 24 часа. GET /api/v1/devices?seen_within=24h; поиск по номеру — по всему реестру ===== */
+const KEYS=['serial','hw_model','version','state'];
+const NAMES={serial:'Номер',hw_model:'Модель',version:'Версия',state:'Обновление'};
+const DAY=1440;
+const lf={};KEYS.forEach(k=>lf[k]=Q.get(k)||'');
+let shown=50;
+pageParams=()=>{const p=new URLSearchParams();KEYS.forEach(k=>{if(lf[k])p.set(k,lf[k])});return p};
+const last=new Map();ATT.forEach(a=>{if(!last.has(a.serial))last.set(a.serial,a)});
+const online=d=>d.seen!=null&&d.seen<=DAY;
+const sn=()=>lf.serial.trim().toLowerCase();
+function matches(){
+  const q=sn();
+  return D.filter(d=>(q?d.serial.toLowerCase().includes(q):online(d))&&(!lf.hw_model||d.model===lf.hw_model)&&(!lf.version||d.version===lf.version)&&(!lf.state||(last.get(d.serial)||{}).state===lf.state))
+    .sort((a,b)=>(a.seen??1e9)-(b.seen??1e9));
+}
+function updateCell(d){
+  const a=last.get(d.serial);
+  if(!a)return '<span class="muted">обновлений не было</span>';
+  return `<span class="ver2"><span class="id">${a.from}</span>${ic('right')}<a class="id" href="#release" data-rel="${a.r.id}">${a.to}</a></span> ${S(a.state,a.state==='downloading'?` ${a.pct}%`:'')}${a.error?`<span class="sub2 id">${a.error}</span>`:stalled(a)?'<span class="sub2 warnline">ждёт выхода на связь</span>':''}`;
+}
+const rows=list=>list.slice(0,shown).map(d=>({dim:!online(d),c:[
+  `<a class="id" href="#device" data-sn="${d.serial}">${d.serial}</a>${d.status==='blocked'?'<span class="sub2">заблокировано</span>':''}`,
+  d.model,
+  d.version?`<span class="id">${d.version}</span>`:'<span class="muted">неизвестна</span>',
+  updateCell(d),
+  `<span class="nowrap">${rel(d.seen)}</span>${online(d)?'':'<span class="sub2 warnline">молчит дольше 24 ч</span>'}`]}));
+const VERSIONS=[...new Set(D.map(d=>d.version).filter(Boolean))].sort().reverse();
+V.devices=['Устройства','viewer','devices',()=>{
+  const current=U.state==='nomatch'||U.state==='empty'?[]:matches();
+  const ready=U.state!=='load'&&U.state!=='error';
+  const total=D.filter(online).length;
+  const tabs=[['','Все',''],['rolled_back','Откат',ic('back')],['failed','Сбой',ic('x')],['downloading','Скачивают',ic('down')],['installing','Устанавливают',ic('spin')],['offered','Получили задание',ic('box')],['confirmed','Обновились',ic('check')]];
+  const chips=KEYS.filter(k=>lf[k]).map(k=>[k,NAMES[k],k==='state'?ST[lf[k]][2]:lf[k],true]);
+  return head('Устройства',go('Зарегистрировать устройство','admin','register'),
+    'Кто выходил на связь за последние 24 часа. История обновлений — в <a href="#log">журнале устройств</a>.')+staleNote()+
+  gap('итог последнего обновления в списке','<p class="sec">В <span class="id">Device</span> есть только незавершённый <span class="id">active_deployment</span>. Чтобы показывать откат и сбой в строке и отбирать по ним, нужно поле с последним деплойментом.</p>')+
+  `<div class="tabs" role="group" aria-label="Отбор по состоянию обновления">${tabs.map(t=>`<button data-state="${t[0]}" aria-pressed="${lf.state===t[0]}">${t[2]}${t[1]}</button>`).join('')}</div>`+
+  `<div class="filters tight"><input class="search" id="q" type="search" data-lf="serial" aria-label="Серийный номер" placeholder="Серийный номер ( / )" value="${esc(lf.serial)}">
+  <select data-lf="hw_model" aria-label="Модель">${opt('','Все модели',lf.hw_model)}${modelOpts(lf.hw_model)}</select>
+  <select data-lf="version" aria-label="Версия">${opt('','Все версии',lf.version)}${VERSIONS.map(v=>opt(v,v,lf.version)).join('')}</select>${fresh()}</div>`+
+  (chips.length?chipsHtml(chips,true):'')+
+  `<p class="sm muted" role="status">${!ready?'&nbsp;':sn()?`Поиск по всему реестру, включая молчащих дольше 24 часов. Найдено: ${fmt(current.length)}`:`На связи за 24 часа: ${fmt(total)} из ${fmt(D.length)} зарегистрированных${chips.length?`. Подходит под отбор: ${fmt(current.length)}`:''}`}</p>`+
+  table([['Устройство'],['Модель'],['Версия'],['Последнее обновление'],['Последняя связь']],rows(current),{sticky:true,caption:'Устройства, выходившие на связь за 24 часа, недавние сверху',
+    emptyTitle:'За 24 часа никто не выходил на связь',emptyText:'Молчащее устройство можно открыть: введите его серийный номер в поиске.',
+    nomatch:sn()?blank('В реестре такого нет','Поиск шёл по всем зарегистрированным устройствам, включая молчащие дольше 24 часов. Проверьте номер или уберите другие фильтры.','<button class="btn" data-do="reset">Сбросить фильтры</button>')
+      :blank('За 24 часа таких нет','Здесь только те, кто выходил на связь за сутки. Любое зарегистрированное устройство найдётся по серийному номеру, прошлые попытки — в журнале.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),
+    foot:moreFoot(shown,current.length,'more',50)});
+}];
+const apply=keep=>{shown=50;syncUrl();render(keep)};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.state!==undefined){lf.state=d.state;apply()}
+  else if(d.unset){lf[d.unset]='';apply()}
+  else if(d.do==='reset'){KEYS.forEach(k=>lf[k]='');U.state='data';$('#p-state').value='data';apply()}
+  else if(d.do==='more'){shown+=50;render()}
+});
+let typeT;
+document.addEventListener('change',e=>{const k=e.target.dataset.lf;if(k&&e.target.tagName==='SELECT'){lf[k]=e.target.value;apply()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.lf==='serial'){lf.serial=t.value;clearTimeout(typeT);typeT=setTimeout(()=>apply(true),200)}});
+start('devices');
+</script>
+</body>
+</html>

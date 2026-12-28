@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Релиз · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+const DEF={release:R[2],'release-test':R[0],'release-bad':R[1],'release-retired':R[4]};
+const cur=()=>Q.get('rel')!==null&&U.screen==='release'?R[+Q.get('rel')]||R[2]:DEF[U.screen];
+let memberShown=20;
+function members(r){
+  const g=groupBy(r.group);
+  const last=s=>ATT.find(a=>a.serial===s&&a.r===r);
+  const order=s=>{const a=last(s);return !DEV.has(s)?3:!a?2:['rolled_back','failed'].includes(a.state)?0:1};
+  const list=[...g.serials].sort((a,b)=>order(a)-order(b));
+  const rows=list.slice(0,memberShown).map(s=>{const d=DEV.get(s),a=last(s);
+    return{c:[d?`<a class="id" href="#device" data-sn="${s}">${s}</a>`:`<span class="id">${s}</span>`,!d?S('unknown'):a?S(a.state):r.status==='retired'?'<span class="muted">не получило</span>':S('waiting'),d?`<span class="id">${d.version||'неизвестна'}</span>`:'<span class="muted">—</span>',d?rel(d.seen):'<span class="muted">—</span>']}});
+  return `<section style="margin-bottom:24px"><div class="head" style="margin-bottom:8px"><h2>Группа «${esc(g.name)}», ${devs(g.serials.length)}</h2>${go('Изменить состав','operator','group','').replace('href="#group"',`href="#group" data-id="${g.id}"`)}</div>
+    ${table([['Серийный номер'],['По этому релизу'],['Версия сейчас'],['Последняя связь']],rows,{skel:5,emptyTitle:'Группа пуста',emptyText:'Добавьте серийные номера.',foot:moreFoot(memberShown,list.length,'more-members',50)})}</section>`;
+}
+V.release=['Релиз','viewer','releases',releaseView];
+['release-test','release-bad','release-retired'].forEach(k=>V[k]=['Релиз','viewer','releases',releaseView]);
+function releaseView(){
+  const r=cur();
+  if(U.state==='nomatch'||U.state==='empty')return crumb('releases','Релизы')+`<div class="panel">${blank('Релиз не найден','Возможно, ссылка неверна.','<a class="btn" href="#releases">К релизам</a>')}</div>`;
+  if(U.state==='load'||U.state==='error')return crumb('releases','Релизы')+table([['Время'],['Устройство'],['Результат']],[],{skel:8});
+  const retired=r.status==='retired',c=countsOf(r),tried=c.confirmed+c.rolled_back+c.failed,badPc=tried?(c.rolled_back+c.failed)/tried*100:0;
+  const actions=`<a class="btn" href="#log" data-q="release=${r.version}&amp;hw_model=${r.model}&amp;period=all">${ic('list')}История в журнале</a><a class="btn quiet" href="#audit" data-q="object_type=release&amp;q=${r.model} ${r.version}&amp;period=all">Кто выпускал</a>`+
+    (retired?'':(r.target==='group'?act('Выпустить для всех','operator','publish-all','primary',r.id):'')+act('Отозвать релиз','operator','retire','danger',r.id));
+  return crumb('releases','Релизы')+head(`<span>${r.model} ${r.version}</span>${S(r.status,'','lg')}${targetBadge(r).replace('class="st ','class="st lg ')}`,actions,`${targetText(r)}. Загружен ${dt(r.date)}.`)+staleNote()+
+  (retired?note('idle','slash','Релиз отозван','Устройства его больше не получают. Обновившиеся остались на этой версии.'):
+    badPc>2&&c.rolled_back+c.failed>=2?note('bad','x',`Откаты и сбои у ${badPc.toLocaleString('ru-RU',{maximumFractionDigits:1})}% пытавшихся`,`${c.rolled_back+c.failed} из ${fmt(tried)}. Релиз продолжает выдаваться, в том числе тем же устройствам после отката. Если причина не ясна, отзовите его.`,act('Отозвать релиз','operator','retire','danger sm',r.id)):'')+
+  `<section class="panel pad" style="margin-bottom:16px" aria-label="Ход обновления"><div class="head" style="margin:0"><h2>Ход обновления</h2>${fresh()}</div>${progress(c)}<p class="sm muted" style="margin:8px 0 0">${retired?'Отозванный релиз никто не ждёт.':'«Ждут»: ещё не обновились. Не выходили на связь или обновляются сейчас.'}</p></section>`+
+  (retired?'':ruleBox())+
+  (r.target==='group'?members(r):'')+
+  `<section class="panel pad" style="margin-bottom:24px" aria-label="Параметры пакета"><dl class="facts inline-facts">
+    <div><dt>Код версии</dt><dd>${r.code}</dd></div><div><dt>Версия безопасности</dt><dd>${r.sec}</dd></div><div><dt>Ревизии плат</dt><dd>${r.revs.join(', ')}</dd></div><div><dt>Размер образа</dt><dd>${fmt(r.size)} байт</dd></div><div><dt>Ключ подписи</dt><dd class="id">${r.kid}</dd></div>
+    <div style="grid-column:1/-1"><dt>SHA-256 образа</dt><dd><span class="id">${r.sha}</span> <button class="btn sm quiet" data-do="copy">Копировать</button></dd></div></dl></section>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-do=more-members]')){memberShown+=50;render()}});
+start('release');
+</script>
+</body>
+</html>

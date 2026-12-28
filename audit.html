@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Действия пользователей · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/log-data.js"></script>
+<script>
+/* ===== Действия пользователей: кто, что, над каким объектом, когда. GET /api/v1/audit ===== */
+const KEYS=['from','to','actor','action','object_type','q'];
+const NAMES={from:'С',to:'По',actor:'Пользователь',action:'Действие',object_type:'Объект',q:'Текст'};
+const OBJ={release:'Релиз',group:'Группа',model:'Модель',device:'Устройство',user:'Пользователь',key:'Ключ',token:'Токен',log:'Выгрузка',session:'Вход'};
+const lf={period:Q.get('period')||(Q.get('from')||Q.get('to')?'custom':'30d')};
+KEYS.forEach(k=>lf[k]=Q.get(k)||'');
+let shown=100,openId=Q.get('entry')||'';
+pageParams=()=>{const p=new URLSearchParams({period:lf.period});KEYS.forEach(k=>{if(lf[k]&&(lf.period==='custom'||(k!=='from'&&k!=='to')))p.set(k,lf[k])});if(openId)p.set('entry',openId);return p};
+const security=a=>!!EV[a.action][2];
+const visible=()=>U.role==='admin'?AUDIT:AUDIT.filter(a=>!security(a));
+function matches(){
+  const {from,to}=range(lf),q=lf.q.trim().toLowerCase();
+  return visible().filter(a=>(!from||a.at>=from)&&(!to||a.at<=to)&&(!lf.actor||a.actor_email===lf.actor)&&(!lf.action||a.action===lf.action)&&(!lf.object_type||a.object_type===lf.object_type)&&
+    (!q||[a.actor_email,a.action,EV[a.action][1],a.object_id,JSON.stringify(a.details)].join(' ').toLowerCase().includes(q)));
+}
+function objectCell(a){
+  const n=esc(a.details.name||a.object_id||'');
+  const r=a.object_type==='release'&&R.find(r=>r.uid===a.object_id);
+  const link=r?`<a class="id" href="#release" data-rel="${r.id}">${n}</a>`:a.object_type==='device'?`<a class="id" href="#device" data-sn="${n}">${n}</a>`:a.object_type==='group'&&groupBy(a.object_id)?`<a href="#group" data-id="${a.object_id}">${n}</a>`:n;
+  return `${link||'<span class="muted">—</span>'}<span class="sub2">${OBJ[a.object_type]}</span>`;
+}
+const chipValue=k=>k==='action'?(EV[lf[k]]?EV[lf[k]][1]:lf[k]):k==='object_type'?OBJ[lf[k]]||lf[k]:lf[k].replace('T',' ');
+function chips(){
+  const items=[];
+  if(lf.period!=='custom')items.push(['period','Период',PERIODS.find(p=>p[0]===lf.period)[1],lf.period!=='all']);
+  KEYS.forEach(k=>{if(lf[k]&&(lf.period==='custom'||(k!=='from'&&k!=='to')))items.push([k,NAMES[k],chipValue(k),true])});
+  return chipsHtml(items,lf.period!=='30d'||KEYS.some(k=>lf[k]&&k!=='from'&&k!=='to'));
+}
+const select=(k,label,items)=>`<select data-lf="${k}" aria-label="${label}">${opt('',label,lf[k])}${items.map(i=>opt(i[0],i[1],lf[k])).join('')}</select>`;
+function filterBar(){
+  const actions=Object.entries(EV).filter(([,v])=>v[0]==='user'&&(U.role==='admin'||!v[2])).map(([k,v])=>[k,v[1]]);
+  const types=[...new Set(visible().map(a=>a.object_type))].map(t=>[t,OBJ[t]]);
+  return periodBar(lf)+`<div class="filters"><input class="search" id="q" type="search" data-lf="q" aria-label="Поиск по тексту" placeholder="Поиск по тексту ( / )" value="${esc(lf.q)}">
+  ${select('actor','Все пользователи',USERS.map(u=>[u[0],u[0]]))}${select('action','Все действия',actions)}${select('object_type','Все объекты',types)}</div>`;
+}
+let current=[];
+V.audit=['Действия пользователей','viewer','audit',()=>{
+  current=U.state==='empty'||U.state==='nomatch'?[]:matches();
+  const ready=U.state!=='load'&&U.state!=='error';
+  return head('Действия пользователей',`<button class="btn primary" data-do="export" ${ready&&current.length?'':'disabled'}>${ic('down')}Экспорт</button>`,
+    `Кто, что и над каким объектом сделал в панели. События устройств и сервиса — в <a href="#log">журнале устройств</a>.${U.role==='admin'?'':' Входы, пользователей, ключи и токены видит только admin.'}`)+staleNote()+
+  filterBar()+chips()+`<p class="sm muted" role="status">${ready?`Найдено записей: ${fmt(current.length)}`:'&nbsp;'}</p>`+
+  table([['Время'],['Пользователь'],['Действие'],['Объект']],current.slice(0,shown).map(a=>({c:[timeCell(a.at),esc(a.actor_email),`<button class="ev" data-entry="${a.id}">${EV[a.action][1]}</button><span class="msg">${a.action}</span>`,objectCell(a)]})),
+    {sticky:true,caption:'Действия пользователей, новые сверху',emptyTitle:'Действий пока нет',emptyText:'Записи появятся после первого входа в панель.',
+    nomatch:blank('Ничего не найдено','Расширьте период или уберите часть фильтров.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),foot:moreFoot(shown,current.length,'more',100)});
+}];
+function showEntry(id){
+  const a=visible().find(x=>x.id===id);if(!a)return false;
+  openId=id;
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v||'<span class="muted">—</span>'}</dd>`,mono=v=>v?`<span class="id">${esc(v)}</span>`:'';
+  const d=$('#dlg');d.className='drawer';d.dataset.id='entry';
+  d.innerHTML=`<div class="d-head"><h2 id="dlg-title">${EV[a.action][1]}</h2></div><div class="d-body">
+  <dl class="kv">${row('Номер записи',mono(a.id))}${row('Время',`${dt(a.at)}:${p2(a.at.getSeconds())}<br><span class="id muted">${a.at.toISOString()}</span>`)}${row('Пользователь',esc(a.actor_email))}${row('Действие',mono(a.action))}${row('Тип объекта',`${OBJ[a.object_type]} <span class="id muted">${a.object_type}</span>`)}${row('Объект',mono(a.object_id))}</dl>
+  <h3 style="margin-bottom:6px">Подробности</h3><pre class="json">${esc(JSON.stringify(a.details,null,2))}</pre></div>
+  <div class="d-foot"><button class="btn" data-do="copy-entry">Копировать JSON</button><button class="btn primary" data-close autofocus>Закрыть</button></div>`;
+  if(!d.open)d.showModal();
+  d.querySelector('[data-close]').focus({preventScroll:true});
+  syncUrl();return true;
+}
+const COLS=['id','at','actor_email','action','object_type','object_id','details'];
+const plain=a=>{const o={};COLS.forEach(c=>{if(a[c]!==undefined&&a[c]!=='')o[c]=c==='at'?a.at.toISOString():a[c]});return o};
+const apply=keep=>{shown=100;openId='';syncUrl();render(keep)};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.period){lf.period=d.period;if(d.period==='custom'){lf.from=lf.from||'2026-12-01T00:00';lf.to=lf.to||'2026-12-28T14:32'}apply()}
+  else if(d.unset){if(d.unset==='period')lf.period='all';else lf[d.unset]='';apply()}
+  else if(d.do==='reset'){KEYS.forEach(k=>lf[k]='');lf.period='30d';U.state='data';$('#p-state').value='data';apply()}
+  else if(d.entry)showEntry(d.entry);
+  else if(d.do==='more'){shown+=100;render()}
+  else if(d.do==='export')exportDialog({title:'Экспорт действий пользователей',rows:current.slice(),cols:COLS,record:plain,prefix:'ota-audit',
+    done:(n,f)=>AUDIT.unshift({id:'a'+(200000+AUDIT.length),at:NOW,actor_email:me(),action:'log.export',object_type:'log',object_id:'audit',details:{name:'Действия пользователей',rows:n,format:f}})});
+  else if(d.do==='copy-entry'){const x=AUDIT.find(x=>x.id===openId);if(navigator.clipboard)navigator.clipboard.writeText(JSON.stringify(plain(x),null,2)).catch(()=>{});toast('Скопировано')}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.lf;if(k&&(e.target.tagName==='SELECT'||e.target.type==='datetime-local')){lf[k]=e.target.value;apply()}});
+let typeT;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.lf==='q'){lf.q=t.value;clearTimeout(typeT);typeT=setTimeout(()=>apply(true),200)}});
+setTimeout(()=>{const d=$('#dlg');d.addEventListener('close',()=>{if(d.dataset.id==='entry'&&openId){openId='';syncUrl()}});if(openId)showEntry(openId)});
+start('audit');
+</script>
+</body>
+</html>
