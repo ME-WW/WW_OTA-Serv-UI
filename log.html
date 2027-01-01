@@ -54,7 +54,7 @@ let current=[];
 V.log=['Журнал устройств','viewer','log',()=>{
   current=U.state==='empty'||U.state==='nomatch'?[]:matches();
   const ready=U.state!=='load'&&U.state!=='error';
-  return head('Журнал устройств',`<button class="btn" data-do="refresh">${ic('spin')}Обновить</button><button class="btn primary" data-do="export" ${ready&&current.length?'':'disabled'}>${ic('down')}Экспорт</button>`,
+  return head('Журнал устройств',`<button class="btn" data-do="refresh">${ic('spin')}Обновить</button>${can('admin')?`<button class="btn" data-dlg="archive">${ic('clock')}Архив</button>`:''}<button class="btn primary" data-do="export" ${ready&&current.length?'':'disabled'}>${ic('down')}Экспорт</button>`,
     `События устройств и сервиса обновлений, включая историю обновлений. Данные на ${U.state==='stale'?'14:31':'14:32'}. Действия людей — <a href="#audit">отдельно</a>.`)+staleNote()+
   filterBar()+chips()+`<p class="sm muted" role="status">${ready?`Найдено записей: ${fmt(current.length)}`:'&nbsp;'}</p>`+
   gap('число найденных записей','<p class="sec">Список отдаёт только страницу и <span class="id">next_cursor</span>. Для «найдено N», числа строк экспорта и процента выгрузки нужен счётчик.</p>')+

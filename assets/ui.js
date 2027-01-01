@@ -8,7 +8,7 @@ const REG={
   login:['Вход','login'],'login-error':['Вход: неверные данные','login'],'login-locked':['Вход: временно заблокирован','login'],'totp-setup':['Вход: настройка второго фактора','login'],totp:['Вход: код','login'],'totp-error':['Вход: неверный код','login'],expired:['Сессия истекла','login'],
   devices:['Устройства: за 24 часа','devices'],
   device:['Устройство: скачивает','device'],'device-offline':['Устройство: связь пропала на загрузке','device'],'device-waiting':['Устройство: ждёт выхода на связь','device'],'device-rollback':['Устройство: откат','device'],'device-failed':['Устройство: сбой','device'],'device-ok':['Устройство: обновилось тестовым','device'],'device-blocked':['Устройство: заблокировано','device'],'device-new':['Устройство: ещё не выходило','device'],
-  releases:['Релизы','releases'],release:['Релиз: для всех','release'],'release-test':['Релиз: тестовый, для группы','release'],'release-bad':['Релиз: много откатов','release'],'release-retired':['Релиз: отозван','release'],
+  releases:['Релизы','releases'],'release-history':['Релизы: история изменений','releases'],release:['Релиз: для всех','release'],'release-test':['Релиз: тестовый, для группы','release'],'release-bad':['Релиз: много откатов','release'],'release-retired':['Релиз: отозван','release'],
   upload:['Загрузка: выбор файла','upload'],'upload-target':['Загрузка: кому выпустить (всем)','upload'],'upload-group':['Загрузка: кому выпустить (группе)','upload'],'upload-progress':['Загрузка: идёт','upload'],'upload-ok':['Загрузка: выпущен всем','upload'],'upload-ok-group':['Загрузка: выпущен группе','upload'],
   ...Object.fromEntries(['unknown_model','bad_signature','unknown_key','size_mismatch','hash_mismatch','bad_package','conflict','too_large'].map(c=>['upload-'+c,['Загрузка: отказ, '+c,'upload']])),
   models:['Модели','models'],
@@ -160,6 +160,12 @@ DLG['group-save']=['Изменить состав действующей гру�
 DLG['model-add']=['Добавить модель','admin',()=>simple('Новая модель','<div class="field"><label for="mc">Код</label><input id="mc" class="id" placeholder="esp32-s3-v2"><span class="hint">Как в манифесте пакета. Изменить после создания нельзя.</span></div><div class="field"><label for="mn">Название</label><input id="mn"></div>','Добавить модель','primary','Модель добавлена')];
 DLG['model-rename']=['Переименовать модель','admin',a=>{const m=MODELS.find(x=>x.code===a)||MODELS[0];return simple(`Переименовать ${m.code}`,`<div class="field"><label for="mn">Название</label><input id="mn" value="${esc(m.name)}"><span class="hint">Код ${m.code} не меняется.</span></div>`,'Сохранить','primary','Название изменено')}];
 DLG['model-delete']=['Удалить модель','admin',a=>{const c=a||'demo-board';return simple(`Удалить модель ${c}?`,'<p>У модели нет устройств и релизов. Пакеты с этим кодом после удаления будут отклоняться.</p>','Удалить модель','solid-danger','Модель удалена')}];
+DLG.archive=['Архив журнала устройств','admin',()=>({title:'Архив журнала устройств',
+  body:`<p class="sm muted">Записи старше 3 месяцев переносятся сюда целыми сутками по UTC. Пустая граница — без ограничения.</p>
+  <div class="filters"><label class="sec">с <input type="date" aria-label="Начало периода"></label><label class="sec">по <input type="date" aria-label="Конец периода"></label></div>
+  <div class="effect" role="status">Записей: <b>184 320</b> за 61 сутки<br><span class="sm muted">С 29.07.2026 по 27.09.2026, 3,4 МБ в сжатом виде.</span></div>
+  <p class="sm muted">Один файл .jsonl.gz: JSON Lines в gzip, время в UTC. Выгрузка записывается в действия пользователей.</p>`,
+  foot:'<div class="d-foot"><button class="btn" data-close autofocus>Закрыть</button><button class="btn primary" data-do="archive-get">Скачать</button></div>'})];
 DLG.key=['Добавить ключ','admin',()=>simple('Добавить открытый ключ','<div class="field"><label for="kid">Идентификатор ключа (kid)</label><input id="kid" class="id" placeholder="prod-2027-a"></div><div class="field"><label for="pem">Открытый ключ (PEM)</label><textarea id="pem" rows="5" class="id" placeholder="-----BEGIN PUBLIC KEY-----"></textarea><span class="hint">Только открытый ключ.</span></div>','Добавить ключ','primary','Ключ добавлен')];
 DLG['revoke-key']=['Отозвать ключ','admin',a=>{const k=a||'prod-2026-a';return simple(`Отозвать ключ ${k}?`,'<p>Сервер перестанет принимать пакеты, подписанные этим ключом. Восстановить ключ нельзя.</p><p>Ключ в прошивках устройств от этого не удаляется.</p>','Отозвать ключ','solid-danger','Ключ отозван',k,'Введите идентификатор ключа')}];
 DLG.user=['Добавить пользователя','admin',()=>simple('Новый пользователь','<div class="field"><label for="ue">Эл. почта</label><input id="ue" type="email"></div><div class="field"><label for="up">Временный пароль</label><input id="up" type="password" autocomplete="new-password"><span class="hint">Не короче 12 символов. Второй фактор пользователь настроит при первом входе.</span></div><div class="field"><label for="ur">Роль</label><select id="ur"><option>viewer: только просмотр</option><option>operator: релизы и группы</option><option>admin: всё, включая доступы</option></select></div>','Добавить пользователя','primary','Пользователь добавлен')];
@@ -219,6 +225,7 @@ document.addEventListener('click',e=>{
   else if('ok' in d){const x=$('#dlg'),{next,done,goto}=x.dataset;closeDlg();if(next)openDlg(next);else if(goto)goTo(goto);else if(done)toast(done)}
   else if(d.do==='retry'){U.state='data';$('#p-state').value='data';refresh()}
   else if(d.do==='copy')toast('Скопировано');
+  else if(d.do==='archive-get')toast('Прототип: файл не создаётся');
   else if(d.do==='run-export')runExport();
   else if(d.do==='cancel-export'){clearTimeout(job);closeDlg()}
   else if(d.do==='share'){syncUrl();if(navigator.clipboard)navigator.clipboard.writeText(location.href).catch(()=>{});toast('Ссылка на отбор скопирована')}

@@ -12,10 +12,24 @@
 <script>
 let model='';
 const newestAll=m=>R.filter(r=>r.model===m&&r.status==='ready'&&r.target==='all').sort((a,b)=>b.code-a.code)[0];
+const tabs=on=>`<nav class="tabs" aria-label="Релизы">${[['releases','Список'],['release-history','История изменений']].map(t=>`<button data-tab="${t[0]}" aria-pressed="${on===t[0]}">${t[1]}</button>`).join('')}</nav>`;
+/* Заметки вымышлены: «что изменилось» пишет тот, кто выпускает релиз. */
+const NOTES={'1.4.0':'Исправлен обрыв загрузки при слабом Wi-Fi.\nДобавлен отчёт о причине отката.','2.4.1':'Исправлен сброс настроек после обновления.','1.3.0':'Новый экран состояния связи.','2.4.0':'Поддержка платы ревизии 1.'};
+V['release-history']=['Релизы: история изменений','viewer','releases',()=>{
+  const models=[...new Set(R.map(r=>r.model))],m=model||R[0].model;
+  return head('Релизы')+tabs('release-history')+
+  `<div class="filters"><select data-rm aria-label="Модель">${models.map(x=>`<option ${x===m?'selected':''}>${x}</option>`).join('')}</select></div>`+
+  table([['Версия'],['Что изменилось'],['Статус'],['Загружен']],
+    R.filter(r=>r.model===m).sort((a,b)=>b.code-a.code).map(r=>({dim:r.status==='retired',c:[
+      `<a class="id" href="#release" data-rel="${r.id}">${r.version}</a><span class="sub2">код ${r.code}</span>`,
+      `<span style="white-space:pre-wrap">${NOTES[r.version]?esc(NOTES[r.version]):'<span class="muted">не записано</span>'}</span>`,
+      `${S(r.status)}${r.target==='group'?`<span class="sub2">тест: ${esc(groupBy(r.group).name)}</span>`:''}`,timeCell(r.date)]})),
+    {cls:'go',caption:`Версии модели ${m}, новые сверху`,emptyTitle:'Релизов пока нет',emptyText:'История появится после первого выпуска.'});
+}];
 V.releases=['Релизы','viewer','releases',()=>{
   const list=R.filter(r=>!model||r.model===model);
   const num=(r,k)=>fmt(countsOf(r)[k]);
-  return head('Релизы',go('Загрузить пакет','operator','upload'))+staleNote()+ruleBox()+
+  return head('Релизы',go('Загрузить пакет','operator','upload'))+tabs('releases')+staleNote()+ruleBox()+
   `<div class="filters"><select data-rm aria-label="Модель">${opt('','Все модели',model)}${modelOpts(model)}</select>${fresh()}</div>`+
   table([['Релиз'],['Кому'],['Статус'],['Обновились','num'],['Откат','num'],['Сбой','num'],['Загружен']],
     list.map(r=>({dim:r.status==='retired',c:[
@@ -25,6 +39,7 @@ V.releases=['Релизы','viewer','releases',()=>{
     {cls:'go',caption:'Релизы',emptyTitle:'Релизов пока нет',emptyText:'Загрузите пакет .otapkg, который собрал конвейер.',emptyAction:go('Загрузить пакет','operator','upload')});
 }];
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-rm')){model=e.target.value;render()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t)goTo(t.dataset.tab)});
 start('releases');
 </script>
 </body>
