@@ -223,6 +223,17 @@ document.addEventListener('click',e=>{
   else if(d.do==='cancel-export'){clearTimeout(job);closeDlg()}
   else if(d.do==='share'){syncUrl();if(navigator.clipboard)navigator.clipboard.writeText(location.href).catch(()=>{});toast('Ссылка на отбор скопирована')}
 });
+/* Как в панели: строка списка открывает то же, что ссылка в ней; щелчок мимо боковой панели закрывает её. */
+document.addEventListener('click',e=>{
+  const tr=e.target.closest('table.go tbody tr');
+  if(!tr||e.target.closest('a,button,input,label')||e.ctrlKey||e.metaKey||e.shiftKey||getSelection().toString())return;
+  tr.querySelector('a[href]')?.click();
+});
+/* Щелчок по затемнению приходит на сам dialog, но вне его рамки; выделение, начатое внутри, панель не закрывает. */
+const outside=e=>{if(!e.target.matches?.('dialog.drawer'))return false;const b=e.target.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};
+let pressedOutside=false;
+document.addEventListener('mousedown',e=>{pressedOutside=outside(e)});
+document.addEventListener('click',e=>{if(pressedOutside&&outside(e))closeDlg()});
 document.addEventListener('submit',e=>{e.preventDefault();const g=e.target.dataset.go;if(g)goTo(g)});
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;

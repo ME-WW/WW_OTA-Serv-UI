@@ -184,14 +184,13 @@ function showEntry(id){
 }
 const apply=keep=>{openId='';syncUrl();render(keep)};
 document.addEventListener('click',ev=>{
-  const d0=$('#dlg');if(ev.target===d0&&d0.dataset.id==='entry'){d0.close();return}
   const t=ev.target.closest('button');
   if(!t){const b=ev.target.closest('tbody tr')?.querySelector('.ev');if(b)showEntry(b.dataset.entry);return}
   const d=t.dataset;
   if(d.period){lf.period=d.period;if(d.period==='custom'){lf.from=lf.from||'2026-12-01T00:00';lf.to=lf.to||'2026-12-28T14:32'}apply()}
   else if(d.unset){if(d.unset==='period')lf.period='all';else lf[d.unset]='';apply()}
   else if(d.do==='reset'){KEYS.forEach(k=>lf[k]='');lf.period='30d';U.state='data';$('#p-state').value='data';apply()}
-  else if(d.address){if(d0.open)d0.close();lf.address=d.address;apply()}
+  else if(d.address){closeDlg();lf.address=d.address;apply()}
   else if(d.entry)showEntry(d.entry);
   else if(d.do==='export')exportDialog({title:'Экспорт событий безопасности',rows:current.slice(),cols:COLS,record:plain,prefix:'ota-security',done:()=>{}});
 });

@@ -74,7 +74,7 @@ const COLS=['id','at','actor_email','action','object_type','object_id','details'
 const plain=a=>{const o={};COLS.forEach(c=>{if(a[c]!==undefined&&a[c]!=='')o[c]=c==='at'?a.at.toISOString():a[c]});return o};
 const apply=keep=>{shown=100;openId='';syncUrl();render(keep)};
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('button')||(!e.target.closest('a')&&e.target.closest('tbody tr')?.querySelector('.ev'));if(!t)return;const d=t.dataset;
   if(d.period){lf.period=d.period;if(d.period==='custom'){lf.from=lf.from||'2026-12-01T00:00';lf.to=lf.to||'2026-12-28T14:32'}apply()}
   else if(d.unset){if(d.unset==='period')lf.period='all';else lf[d.unset]='';apply()}
   else if(d.do==='reset'){KEYS.forEach(k=>lf[k]='');lf.period='30d';U.state='data';$('#p-state').value='data';apply()}

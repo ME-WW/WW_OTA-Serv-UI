@@ -22,7 +22,7 @@ V.releases=['Релизы','viewer','releases',()=>{
       `<a class="id" href="#release" data-rel="${r.id}">${r.version}</a><span class="sub2">${r.model}, код ${r.code}</span>`,
       `${targetBadge(r)}${r.target==='group'?`<span class="sub2">${esc(groupBy(r.group).name)}</span>`:newestAll(r.model)===r?'<span class="sub2">новейший для всех</span>':''}`,
       S(r.status),num(r,'confirmed'),num(r,'rolled_back'),num(r,'failed'),timeCell(r.date)]})),
-    {caption:'Релизы',emptyTitle:'Релизов пока нет',emptyText:'Загрузите пакет .otapkg, который собрал конвейер.',emptyAction:go('Загрузить пакет','operator','upload')});
+    {cls:'go',caption:'Релизы',emptyTitle:'Релизов пока нет',emptyText:'Загрузите пакет .otapkg, который собрал конвейер.',emptyAction:go('Загрузить пакет','operator','upload')});
 }];
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-rm')){model=e.target.value;render()}});
 start('releases');
