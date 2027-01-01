@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Журнал устройств · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Журнал устройств" data-section="log" data-defaults="view=all">
+<template id="bar"><button class="btn icon" data-sheet="menu" aria-label="Действия с журналом"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></template>
+<main>
+  <p class="sec sm">События устройств и сервиса обновлений, включая историю обновлений. Хранятся последние 3 месяца. Данные на 14:32:10. Действия людей — <a href="audit.html">отдельно</a>.</p>
+  <div class="searchrow"><input type="search" aria-label="Поиск по тексту" placeholder="Поиск по тексту" enterkeyhint="search"><button class="btn" data-sheet="filters"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры<span class="count" data-if="view=filtered">3</span></button></div>
+  <div class="chips" aria-label="Активные фильтры">
+    <button class="chip" data-sheet="filters" data-if="view=all">Период: <b>24 часа</b></button>
+    <button class="chip" data-remove data-if="view=filtered">Уровень: <b>Ошибка</b><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="chip" data-remove data-if="view=filtered">Модель: <b>esp32-s3</b><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="chip" data-remove data-if="view=filtered">Релиз: <b>1.4.0</b><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="btn quiet" data-go="log.html" data-if="view=filtered">Сбросить всё</button>
+  </div>
+  <p class="sm muted" role="status"><span data-if="view=all">Найдено записей: 1 284</span><span data-if="view=filtered">Найдено записей: 2</span></p>
+  <ul class="list log">
+    <li data-level="error"><button class="item" data-sheet="entry"><div class="row"><span class="st bad"><svg class="i"><use href="#i-x"/></svg>Ошибка</span><span class="meta end">29.12.2026, 14:05:12</span></div><div class="row main">Откат прошивки</div><span class="msg">selftest_failed</span><div class="row meta"><span class="id">WW-DEMO-000102</span><span class="id end">esp32-s3 1.4.0</span></div></button></li>
+    <div data-if="view=all" style="display:contents">
+    <li data-level="warning"><button class="item" data-sheet="entry"><div class="row"><span class="st warn"><svg class="i"><use href="#i-warn"/></svg>Предупреждение</span><span class="meta end">29.12.2026, 14:04:40</span></div><div class="row main">Устройству отказано</div><span class="msg">Пример сообщения: устройство заблокировано</span><div class="row meta"><span class="id">WW-DEMO-000106</span><span class="id end">—</span></div></button></li>
+    <li data-level="info"><button class="item" data-sheet="entry"><div class="row"><span class="st idle"><svg class="i"><use href="#i-info"/></svg>Инфо</span><span class="meta end">29.12.2026, 14:03:02</span></div><div class="row main">Выдана ссылка на загрузку</div><span class="msg">url.issued</span><div class="row meta"><span class="id">WW-DEMO-000101</span><span class="id end">esp32-s3 1.4.0</span></div></button></li>
+    <li data-level="info"><button class="item" data-sheet="entry"><div class="row"><span class="st idle"><svg class="i"><use href="#i-info"/></svg>Инфо</span><span class="meta end">29.12.2026, 14:02:58</span></div><div class="row main">Обновление предложено</div><span class="msg">update.offered</span><div class="row meta"><span class="id">WW-DEMO-000101</span><span class="id end">esp32-s3 1.4.0</span></div></button></li>
+    <li data-level="info"><button class="item" data-sheet="entry"><div class="row"><span class="st idle"><svg class="i"><use href="#i-info"/></svg>Инфо</span><span class="meta end">29.12.2026, 14:02:57</span></div><div class="row main">Выход на связь</div><span class="msg">checkin</span><div class="row meta"><span class="id">WW-DEMO-000101</span><span class="id end">—</span></div></button></li>
+    </div>
+    <li data-level="error"><button class="item" data-sheet="entry"><div class="row"><span class="st bad"><svg class="i"><use href="#i-x"/></svg>Ошибка</span><span class="meta end">29.12.2026, 13:48:31</span></div><div class="row main">Сбой обновления</div><span class="msg">hash_mismatch</span><div class="row meta"><span class="id">WW-DEMO-000103</span><span class="id end">esp32-s3 1.4.0</span></div></button></li>
+  </ul>
+  <div class="listfoot" data-if="view=all"><span>Показано 100 из 1 284</span><button class="btn">Показать ещё 100</button></div>
+</main>
+<div class="sheet" id="filters" hidden role="dialog" aria-modal="true" aria-label="Фильтры"><div class="sheet-box">
+  <div class="sheet-head"><h2>Фильтры</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><span class="flabel">Период</span><div class="seg" role="group" aria-label="Период"><button aria-pressed="false">1 час</button><button aria-pressed="true">24 часа</button><button aria-pressed="false">7 дней</button><button aria-pressed="false">30 дней</button><button aria-pressed="false">Всё время</button><button aria-pressed="false">Свой</button></div></div>
+    <div class="field"><label for="l1">Уровень</label><select id="l1"><option>Все уровни</option><option>Инфо</option><option>Предупреждение</option><option>Ошибка</option></select></div>
+    <div class="field"><label for="l2">Событие</label><select id="l2"><option>Все события</option><option>Выход на связь</option><option>Обновление предложено</option><option>Выдана ссылка на загрузку</option><option>Статус обновления</option><option>Пакет отклонён</option><option>Устройству отказано</option><option>Ошибка сервера</option><option>Записи перенесены в архив</option><option>Архив не записан</option></select></div>
+    <div class="field"><label for="l3">Серийный номер</label><input id="l3" class="id" placeholder="Серийный номер" autocapitalize="characters" spellcheck="false"></div>
+    <div class="field"><label for="l4">Модель</label><select id="l4"><option>Все модели</option><option>esp32-s3</option><option>stm32f407</option></select></div>
+    <div class="field" style="margin:0"><label for="l5">Версия релиза</label><input id="l5" class="id" placeholder="Версия релиза" inputmode="decimal"></div>
+    <button class="btn quiet block" style="margin:12px 0 0" data-toast="Ссылка скопирована">Копировать ссылку на отбор</button>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-go="log.html">Сбросить всё</button><button class="btn primary" data-go="log.html?view=filtered">Готово</button></div>
+</div></div>
+<div class="sheet" id="menu" hidden role="dialog" aria-modal="true" aria-label="Действия с журналом"><div class="sheet-box">
+  <div class="sheet-head"><h2>Журнал устройств</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body flush">
+    <button class="link" data-toast="Журнал обновлён">Обновить<svg class="i" aria-hidden="true"><use href="#i-spin"/></svg></button>
+    <button class="link" data-min="admin" data-sheet="archive">Архив<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></button>
+    <button class="link" data-sheet="export">Экспорт<svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>
+  </div>
+</div></div>
+<div class="sheet" id="export" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Экспорт журнала устройств</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="effect">Строк по текущему отбору: <b>1 284</b><br><span class="sm muted">Не больше 100 000 за один раз.</span></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="flabel">Формат</legend>
+      <label class="radio"><input type="radio" name="f" checked><span>CSV<br><span class="sm muted">Для Excel и таблиц. UTF-8, разделитель запятая.</span></span></label>
+      <label class="radio"><input type="radio" name="f"><span>JSON Lines<br><span class="sm muted">Для скриптов: одна запись в строке.</span></span></label>
+    </fieldset>
+    <p class="sm muted" style="margin:0">В файле все поля записи, время в UTC. Выгрузка записывается в действия пользователей.</p>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Файл готов.">Выгрузить</button></div>
+</div></div>
+<div class="sheet" id="archive" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Архив журнала устройств</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <p class="sm muted">Записи старше 3 месяцев переносятся сюда целыми сутками по UTC. Пустая граница — без ограничения.</p>
+    <div class="field"><label for="a1">с</label><input id="a1" type="date"></div>
+    <div class="field"><label for="a2">по</label><input id="a2" type="date"></div>
+    <div class="effect">Записей: <b>48 210</b> за 31 сутки<br><span class="sm muted">С 01.08.2026 по 31.08.2026, 2,4 МБ в сжатом виде.</span></div>
+    <p class="sm muted" style="margin:0">Один файл .jsonl.gz: JSON Lines в gzip, время в UTC. Выгрузка записывается в действия пользователей.</p>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Закрыть</button><button class="btn primary" data-close>Скачать</button></div>
+</div></div>
+<div class="sheet" id="entry" hidden role="dialog" aria-modal="true" aria-label="Запись журнала"><div class="sheet-box full">
+  <div class="sheet-head"><h2>Откат прошивки</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <p><span class="st bad"><svg class="i"><use href="#i-x"/></svg>Ошибка</span></p><p>selftest_failed</p>
+    <dl class="kv">
+      <dt>Номер записи</dt><dd class="id">100482</dd>
+      <dt>Время</dt><dd>29.12.2026, 14:05:12<br><span class="id muted">2026-12-29T12:05:12Z</span></dd>
+      <dt>Источник</dt><dd>Устройство</dd><dt>Уровень</dt><dd>Ошибка</dd>
+      <dt>Событие</dt><dd class="id">deployment.state</dd>
+      <dt>Устройство</dt><dd><a class="id tap" href="device.html">WW-DEMO-000102</a></dd>
+      <dt>Модель</dt><dd>esp32-s3</dd>
+      <dt>Релиз</dt><dd><a class="id tap" href="release.html">1.4.0</a></dd>
+      <dt>Попытка</dt><dd class="id">00000000-0000-4000-a000-000000000001</dd>
+      <dt>Запрос</dt><dd class="id">00000000-0000-4000-a000-000000000002</dd>
+    </dl>
+    <h3 style="margin-bottom:6px">Подробности</h3>
+    <pre class="json">{
+  "state": "rolled_back",
+  "error": "selftest_failed"
+}</pre>
+    <h3 style="margin-bottom:8px">Цепочка попытки, событий: 4</h3>
+    <ol class="chain">
+      <li data-level="info"><button>Обновление предложено</button><span>29.12.2026, 14:02:11, сервис</span></li>
+      <li data-level="info"><button>Образ скачан</button><span>29.12.2026, 14:03:40, устройство</span></li>
+      <li data-level="info"><button>Началась установка</button><span>29.12.2026, 14:04:02, устройство</span></li>
+      <li data-level="error" aria-current="true"><button>Откат прошивки</button><span>29.12.2026, 14:05:12, устройство, ошибка, selftest_failed</span></li>
+    </ol>
+  </div>
+  <div class="sheet-foot col">
+    <a class="btn" href="log.html?view=filtered">Только эта цепочка в журнале</a>
+    <button class="btn" data-toast="Скопировано">Копировать JSON</button>
+    <button class="btn primary" data-close>Закрыть</button>
+  </div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

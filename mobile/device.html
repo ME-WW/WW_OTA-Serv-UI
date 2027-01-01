@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Устройство · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Устройство" data-back="devices.html" data-section="devices" data-defaults="state=rollback">
+<main>
+  <div class="title"><h1><span class="id" style="font-size:22px">WW-DEMO-000102</span></h1>
+    <span class="st ok lg" data-if="state=rollback|downloading"><svg class="i" aria-hidden="true"><use href="#i-dot"/></svg>Активно</span>
+    <span class="st bad lg" data-if="state=blocked"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Заблокировано</span>
+  </div>
+  <div class="note bad" role="alert" data-if="state=blocked"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Устройство заблокировано</b><p>Сервер отклоняет его запросы. Оно не получает обновления и не присылает статусы.</p></div></div>
+  <section class="panel pad">
+    <h2>Что получит при следующем выходе на связь</h2>
+    <p class="sec" style="margin:0" data-if="state=rollback">Ничего: после отката или сбоя этот релиз устройству не предлагается. Нужна новая версия.</p>
+    <p class="sec" style="margin:0" data-if="state=blocked">Ничего: устройство заблокировано.</p>
+    <div data-if="state=downloading"><p><a class="id big tap" href="release.html">1.4.0</a> <span class="st warn"><svg class="i"><use href="#i-group"/></svg>Группа</span></p><p class="sec sm">Почему: номер есть в группе «Тестовый стенд».</p><p class="sec sm" style="margin:0">Обновление уже начато, см. ниже.</p></div>
+  </section>
+  <section class="panel pad">
+    <div class="row" style="margin-bottom:12px"><h2 style="margin:0">Последняя попытка</h2><span class="end">
+      <span class="st warn lg" data-if="state=rollback|blocked"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Откат</span><span class="st info lg" data-if="state=downloading"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Скачивается</span></span></div>
+    <div class="move">
+      <div class="ver-block"><span>На устройстве</span><b>1.3.0</b></div><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>
+      <div class="ver-block"><span data-if="state=rollback|blocked">Пытались установить</span><span data-if="state=downloading">Обновляется до</span><b>1.4.0</b><small>код 14</small></div>
+    </div>
+    <ol class="vtrack" aria-label="Этапы обновления" data-if="state=rollback|blocked">
+      <li class="done"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Получило задание</li>
+      <li class="done"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Скачивание</li>
+      <li class="done"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Скачано</li>
+      <li class="broke"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></span>Установка<em>откат</em></li>
+      <li><span class="node"><svg class="i" aria-hidden="true"><use href="#i-dot"/></svg></span>Обновилось</li>
+    </ol>
+    <ol class="vtrack" aria-label="Этапы обновления" data-if="state=downloading">
+      <li class="done"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Получило задание</li>
+      <li class="now"><span class="node"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span>Скачивание<em>42%</em></li>
+      <li><span class="node"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg></span>Скачано</li>
+      <li><span class="node"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg></span>Установка</li>
+      <li><span class="node"><svg class="i" aria-hidden="true"><use href="#i-dot"/></svg></span>Обновилось</li>
+    </ol>
+    <p class="sm muted">Начато 29.12.2026, 14:02<span data-if="state=rollback|blocked">, завершено 29.12.2026, 14:05</span>. <a href="log.html">Журнал устройства</a></p>
+    <div data-if="state=downloading"><div class="progress"><i style="width:42%"></i></div><p class="sec sm" style="margin:8px 0 0">Получено 489 370 из 1 165 312 байт.</p></div>
+    <div class="diag" data-if="state=rollback|blocked">
+      <h3>Устройство откатилось на прежнюю версию</h3>
+      <dl>
+        <dt>Что произошло</dt><dd>Новая прошивка запустилась, но не прошла самопроверку.<br><span class="sm muted">Код ошибки: <span class="id">selftest_failed</span></span></dd>
+        <dt>Что на устройстве</dt><dd>Сообщённая версия <b class="id">1.3.0</b>. Последняя связь: 3 мин назад.</dd>
+        <dt>Вероятная причина</dt><dd>Не стартовали основные задачи, не читается конфигурация или нет связи.</dd>
+        <dt>Что сделать</dt><dd><ul><li>Отозвать релиз, пока причина не найдена</li><li>Исправить и выпустить релиз с большим кодом версии</li></ul></dd>
+      </dl>
+      <a class="btn block" href="log.html?view=filtered">Ошибки этого релиза на других устройствах</a>
+      <a class="btn quiet block" href="log.html?view=filtered">Все события этой попытки</a>
+    </div>
+  </section>
+  <section class="panel pad">
+    <h3 style="margin-bottom:12px">Об устройстве</h3>
+    <dl class="facts grid">
+      <div><dt>Модель</dt><dd>esp32-s3</dd></div><div><dt>Ревизия платы</dt><dd>2</dd></div>
+      <div><dt>Версия прошивки</dt><dd class="id">1.3.0</dd></div><div><dt>Связь</dt><dd>Сеть</dd></div>
+      <div><dt>Последняя связь</dt><dd>3 мин назад<br><span class="sm muted">29.12.2026, 14:29</span></dd></div>
+      <div><dt>Сертификат действует до</dt><dd>01.12.2028</dd></div>
+      <div class="full"><dt>Группы</dt><dd><a class="tap" href="group.html">Тестовый стенд</a></dd></div>
+    </dl>
+  </section>
+  <nav class="panel links">
+    <a class="link" href="log.html">История в журнале<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+    <a class="link" href="audit.html" data-if="state=blocked">Кто заблокировал<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+  </nav>
+  <button class="btn danger block" data-min="admin" data-sheet="block" data-if="state=rollback|downloading">Заблокировать</button>
+  <button class="btn block" data-min="admin" data-sheet="unblock" data-if="state=blocked">Разблокировать</button>
+</main>
+<div class="sheet" id="block" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Заблокировать WW-DEMO-000102?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><p style="margin:0">Сервер перестанет принимать запросы этого устройства: оно не получит обновления и не пришлёт статусы. Прошивка на нём продолжит работать. Блокировку можно снять.</p></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-toast="Устройство заблокировано">Заблокировать</button></div>
+</div></div>
+<div class="sheet" id="unblock" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Разблокировать WW-DEMO-000102?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><p style="margin:0">Сервер снова будет принимать запросы устройства. При выходе на связь оно получит положенную ему прошивку.</p></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Устройство разблокировано">Разблокировать</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

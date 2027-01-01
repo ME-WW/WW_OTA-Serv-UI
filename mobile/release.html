@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Релиз · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Релиз" data-back="releases.html" data-section="releases" data-defaults="state=test">
+<main>
+  <div class="title"><h1>esp32-s3 1.4.0</h1>
+    <span class="st ok lg" data-if="state=test|all"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Действует</span><span class="st idle lg" data-if="state=retired"><svg class="i" aria-hidden="true"><use href="#i-slash"/></svg>Отозван</span>
+    <span class="st warn lg" data-if="state=test"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg>Группа</span><span class="st info lg" data-if="state=all|retired"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Все устройства</span>
+  </div>
+  <p class="sec"><span data-if="state=test">Группа «Тестовый стенд»</span><span data-if="state=all|retired">Все устройства модели</span>. Загружен 29.12.2026, 11:20.</p>
+  <div class="note bad" role="alert" data-if="state=test"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><div><b>Откаты и сбои у 25% пытавшихся</b><p>3 из 12. Релиз продолжает выдаваться, кроме тех устройств, где уже был откат или сбой. Если причина не ясна, отзовите его.</p></div></div>
+  <div class="note idle" role="status" data-if="state=retired"><svg class="i" aria-hidden="true"><use href="#i-slash"/></svg><div><b>Релиз отозван</b><p>Устройства его больше не получают. Обновившиеся остались на этой версии.</p></div></div>
+  <section class="panel pad" aria-label="Ход обновления">
+    <div class="row"><h2 style="margin:0">Ход обновления</h2><span class="fresh"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>обновляется каждые 10 с</span></div>
+    <div class="stacked" role="img" aria-label="Обновились: 9, Откат: 2, Сбой: 1"><i style="flex:9;background:var(--ok-fill)"></i><i style="flex:2;background:var(--warn-fill)"></i><i class="failed" style="flex:1;background-color:var(--bad-fill)"></i></div>
+    <ul class="legend"><li><i class="sw" style="background:var(--ok-fill)"></i>Обновились<b>9</b></li><li><i class="sw" style="background:var(--warn-fill)"></i>Откат<b>2</b></li><li><i class="sw" style="background:var(--bad-fill)"></i>Сбой<b>1</b></li></ul>
+    <p class="sm muted" style="margin:8px 0 0">Только устройства, уже сообщившие результат. Сколько ещё получат релиз, сервис не знает.</p>
+  </section>
+  <div data-if="state=test" data-min="operator"><button class="btn primary block" data-sheet="publish">Выпустить для всех</button></div>
+  <section class="panel pad" data-if="state=test|all"><h2>Что изменилось</h2><p style="margin:0">Пример текста: исправлено восстановление связи после сна.</p></section>
+  <div data-if="state=test|all"><details class="rule"><summary><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Кто какую прошивку получает</summary><p>Устройство само приходит за прошивкой. Если его номер есть в группе действующего тестового релиза, оно получает этот релиз, иначе новейший действующий релиз своей модели. Прошивка выдаётся, только если её код версии выше, чем на устройстве, и подходит ревизия. После отката или сбоя тот же релиз устройству не предлагается.</p></details></div>
+  <div data-if="state=test">
+    <div class="row" style="margin:16px 0 8px"><h2>Группа «Тестовый стенд», 14 устройств</h2></div>
+    <a class="btn block" href="group-edit.html" data-min="operator">Изменить состав</a>
+    <ul class="list">
+      <li><div class="item"><div class="row"><span class="id main">WW-DEMO-000103</span><span class="end"><span class="st bad"><svg class="i"><use href="#i-x"/></svg>Сбой</span></span></div><div class="row meta"><span>Версия сейчас: <span class="id">1.3.0</span></span><span class="end">12 мин назад</span></div></div></li>
+      <li><div class="item"><div class="row"><span class="id main">WW-DEMO-000102</span><span class="end"><span class="st warn"><svg class="i"><use href="#i-back"/></svg>Откат</span></span></div><div class="row meta"><span>Версия сейчас: <span class="id">1.3.0</span></span><span class="end">3 мин назад</span></div></div></li>
+      <li><div class="item"><div class="row"><span class="id main">WW-DEMO-000101</span><span class="end"><span class="st info"><svg class="i"><use href="#i-down"/></svg>Скачивается</span></span></div><div class="row meta"><span>Версия сейчас: <span class="id">1.3.0</span></span><span class="end">1 мин назад</span></div></div></li>
+      <li><div class="item"><div class="row"><span class="id main">WW-DEMO-000107</span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Обновилось</span></span></div><div class="row meta"><span>Версия сейчас: <span class="id">1.4.0</span></span><span class="end">18 мин назад</span></div></div></li>
+      <li><div class="item"><div class="row"><span class="id main">WW-DEMO-009001</span><span class="end"><span class="st idle"><svg class="i"><use href="#i-clock"/></svg>Ещё не выходило на связь</span></span></div><div class="row meta"><span>Версия сейчас: <span class="id">—</span></span><span class="end">—</span></div></div></li>
+    </ul>
+    <div class="listfoot"><span>Показано 5 из 14</span><button class="btn">Показать ещё</button></div>
+  </div>
+  <section class="panel pad" aria-label="Параметры пакета">
+    <dl class="facts grid">
+      <div><dt>Код версии</dt><dd>14</dd></div><div><dt>Версия безопасности</dt><dd>3</dd></div>
+      <div><dt>Ревизии плат</dt><dd>1, 2</dd></div><div><dt>Размер образа</dt><dd>1 165 312 байт</dd></div>
+      <div class="full"><dt>Ключ подписи</dt><dd class="id">demo-key</dd></div>
+      <div class="full"><dt>SHA-256 образа</dt><dd class="id">0000000000000000000000000000000000000000000000000000000000000000</dd></div>
+    </dl>
+    <button class="btn block" style="margin:12px 0 0" data-toast="Скопировано">Копировать</button>
+  </section>
+  <nav class="panel links"><a class="link" href="log.html?view=filtered">История в журнале<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a class="link" href="audit.html">Кто выпускал<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></nav>
+  <div data-if="state=test|all" data-min="operator"><button class="btn danger block" data-sheet="retire">Отозвать релиз</button></div>
+</main>
+<div class="sheet" id="publish" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Выпустить esp32-s3 1.4.0 для всех?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <p>Релиз будет предлагаться каждому устройству модели esp32-s3 с версией ниже 1.4.0, когда оно выйдет на связь. Сколько устройств его получат и когда, сервис не знает.</p>
+    <p>Устройства из тестовых групп продолжат получать тестовый релиз. Автоостановки нет: если пойдут откаты, релиз нужно отозвать вручную.</p>
+    <div class="field" style="margin:0"><label for="cf">Введите версию: <span class="id">1.4.0</span></label><input id="cf" class="id" data-confirm="1.4.0" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-need data-toast="Релиз 1.4.0 выпущен для всех">Выпустить для всех</button></div>
+</div></div>
+<div class="sheet" id="retire" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Отозвать esp32-s3 1.4.0?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <p>Устройства перестанут получать этот релиз.</p>
+    <ul><li>Начатую установку отзыв не прервёт.</li><li>Обновившиеся (9 устройств) останутся на 1.4.0. Исправить их можно только новым релизом с большим кодом версии.</li></ul>
+    <p>Вернуть отозванный релиз нельзя.</p>
+    <div class="field" style="margin:0"><label for="cr">Введите версию: <span class="id">1.4.0</span></label><input id="cr" class="id" data-confirm="1.4.0" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-need data-toast="Релиз отозван">Отозвать релиз</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

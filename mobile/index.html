@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обзор экранов · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+body{padding:24px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+header label{display:inline-flex;gap:8px;align-items:center;margin-right:16px;font-weight:600;font-size:13px}
+h2{margin:32px 0 12px}
+.grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;width:var(--w,375px)}
+figcaption{margin-bottom:8px;font-size:13px;min-height:38px}
+figcaption a{margin-left:4px;white-space:nowrap}
+iframe{display:block;width:var(--w,375px);height:812px;border:0;outline:1px solid var(--line-strong);border-radius:4px;background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Панель OTA на телефоне: макет</h1>
+    <p class="sec" style="margin-top:8px">Все данные вымышлены. Экраны кликабельны: прокручивайте и нажимайте прямо в кадрах. Отличия от компьютера и открытые решения — в README.md.</p>
+  </div>
+  <div>
+    <label>Ширина <select id="w"><option>360</option><option selected>375</option><option>430</option></select></label>
+    <label>Роль <select id="role"><option>admin</option><option>operator</option><option>viewer</option></select></label>
+    <label>Тема <select id="theme"><option value="light">светлая</option><option value="dark">тёмная</option></select></label>
+  </div>
+</header>
+<div id="out"></div>
+<script>
+const MAP=[
+['Вход',[['login.html','Почта и пароль'],['login.html?step=locked','Вход временно заблокирован'],['login.html?step=code&kb=1','Код из приложения, клавиатура открыта'],['login.html?step=setup','Первый вход: настройка второго фактора'],['login.html?step=wrong','Неверный код']]],
+['Навигация',[['devices.html','Нижнее меню: четыре раздела и «Ещё»'],['devices.html?sheet=more','Лист «Ещё»: остальные разделы, учётная запись, выход'],['devices.html?sheet=more&role=viewer','«Ещё» для роли viewer: без администрирования'],['users.html?role=operator','Нет прав']]],
+['Устройства',[['devices.html','Список: строка на устройство'],['devices.html?view=filtered','Список с отбором'],['devices.html?sheet=filters','Фильтры в листе снизу'],['devices.html?view=search','Поиск по всему реестру'],['device.html','Карточка: откат'],['device.html?state=downloading','Карточка: скачивается'],['device.html?state=blocked','Карточка: заблокировано'],['device.html?sheet=block','Подтверждение блокировки']]],
+['Релизы',[['releases.html','Список релизов'],['releases.html?tab=history','История изменений'],['release.html','Карточка тестового релиза'],['release.html?sheet=publish','Выпуск для всех: подтверждение версией'],['release.html?sheet=publish&kb=1&typed=1','То же с открытой клавиатурой'],['release.html?sheet=retire','Отзыв релиза'],['release.html?state=retired','Отозванный релиз']]],
+['Загрузка пакета',[['upload.html','Выбор файла'],['upload.html?step=sending','Передача и проверка'],['upload.html?step=target','Проверен: кому выпустить'],['upload.html?step=group','Выпуск на группу'],['upload.html?step=newgroup','Новая группа прямо здесь'],['upload.html?step=target&sheet=publish','Подтверждение выпуска для всех'],['upload.html?step=accepted','Релиз выпущен'],['upload.html?step=rejected','Пакет отклонён']]],
+['Группы и модели',[['groups.html','Список групп'],['group.html','Карточка группы с действующим релизом'],['group.html?state=free&sheet=del','Удаление группы'],['group-edit.html','Изменение состава'],['group-edit.html?file=error','Ошибка в файле CSV'],['group-edit.html?sheet=save','Подтверждение изменения'],['group-edit.html?mode=new','Новая группа'],['models.html','Модели'],['models.html?sheet=add&kb=1','Новая модель, клавиатура открыта']]],
+['Журнал устройств',[['log.html','Журнал за 24 часа'],['log.html?view=filtered','Журнал с отбором'],['log.html?sheet=filters','Фильтры'],['log.html?sheet=entry','Боковая панель записи — на весь экран'],['log.html?sheet=menu','Обновить, архив, экспорт'],['log.html?sheet=export','Экспорт'],['log.html?sheet=archive','Архив (только admin)']]],
+['Действия пользователей и администрирование',[['audit.html','Действия пользователей'],['audit.html?sheet=filters','Фильтры действий'],['audit.html?sheet=entry','Запись'],['users.html','Пользователи'],['users.html?sheet=add','Новый пользователь'],['users.html?sheet=unlock','Снятие блокировки входа'],['keys.html','Ключи: раздел ещё не готов']]]
+];
+const $=id=>document.getElementById(id);
+function draw(){
+  document.documentElement.style.setProperty('--w',$('w').value+'px');
+  $('out').innerHTML=MAP.map(([title,list])=>`<h2>${title}</h2><div class="grid">${list.map(([url,text])=>{
+    const u=new URL(url,location.href);
+    if(!u.searchParams.has('role'))u.searchParams.set('role',$('role').value);
+    u.searchParams.set('theme',$('theme').value);
+    return `<figure><figcaption>${text}<a href="${u.href}" target="_blank">открыть отдельно</a></figcaption><iframe loading="lazy" title="${text}" src="${u.href}"></iframe></figure>`}).join('')}</div>`).join('');
+}
+['w','role','theme'].forEach(id=>$(id).addEventListener('change',()=>{document.documentElement.dataset.theme=$('theme').value;draw()}));
+document.documentElement.dataset.theme='light';
+draw();
+</script>
+</body>
+</html>

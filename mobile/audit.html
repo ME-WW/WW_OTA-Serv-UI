@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Действия пользователей · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Действия пользователей" data-section="audit">
+<template id="bar"><button class="btn icon" data-sheet="export" aria-label="Экспорт"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button></template>
+<main>
+  <p class="sec sm">Кто, что и над каким объектом сделал в панели. События устройств и сервиса — в <a href="log.html">журнале устройств</a>. <span data-only="viewer">Входы, пользователей, ключи и токены видит только admin.</span><span data-only="operator">Входы, пользователей, ключи и токены видит только admin.</span></p>
+  <div class="searchrow"><input type="search" aria-label="Поиск по тексту" placeholder="Поиск по тексту"><button class="btn" data-sheet="filters"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры</button></div>
+  <div class="chips" aria-label="Активные фильтры"><button class="chip" data-sheet="filters">Период: <b>30 дней</b></button></div>
+  <p class="sm muted">Найдено записей: 37</p>
+  <ul class="list log">
+    <li><button class="item" data-sheet="entry"><div class="row meta"><span>29.12.2026, 11:20:04 · operator@example.test</span></div><div class="row main">Релиз загружен</div><span class="msg">release.create</span><div class="row meta"><span>Релиз: <span class="id">esp32-s3 1.4.0</span></span></div></button></li>
+    <li><button class="item" data-sheet="entry"><div class="row meta"><span>29.12.2026, 11:02:40 · operator@example.test</span></div><div class="row main">Группа изменена</div><span class="msg">group.update</span><div class="row meta"><span>Группа: Тестовый стенд</span></div></button></li>
+    <div data-min="admin" style="display:contents">
+    <li><button class="item" data-sheet="entry"><div class="row meta"><span>29.12.2026, 10:58:13 · admin@example.test</span></div><div class="row main">Вход в панель</div><span class="msg">auth.login</span><div class="row meta"><span>Вход</span></div></button></li>
+    </div>
+    <li><button class="item" data-sheet="entry"><div class="row meta"><span>28.12.2026, 17:31:55 · admin@example.test</span></div><div class="row main">Устройство заблокировано</div><span class="msg">device.block</span><div class="row meta"><span>Устройство: <span class="id">WW-DEMO-000106</span></span></div></button></li>
+  </ul>
+  <div class="listfoot"><span>Показано 37 из 37</span></div>
+</main>
+<div class="sheet" id="filters" hidden role="dialog" aria-modal="true" aria-label="Фильтры"><div class="sheet-box">
+  <div class="sheet-head"><h2>Фильтры</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><span class="flabel">Период</span><div class="seg" role="group" aria-label="Период"><button aria-pressed="false">1 час</button><button aria-pressed="false">24 часа</button><button aria-pressed="false">7 дней</button><button aria-pressed="true">30 дней</button><button aria-pressed="false">Всё время</button><button aria-pressed="false">Свой</button></div></div>
+    <div class="field"><label for="u1">Пользователь</label><select id="u1"><option>Все пользователи</option><option>admin@example.test</option><option>operator@example.test</option></select></div>
+    <div class="field"><label for="u2">Действие</label><select id="u2"><option>Все действия</option><option>Релиз загружен</option><option>Релиз отозван</option><option>Релиз выпущен для всех</option><option>Группа изменена</option><option>Устройство заблокировано</option></select></div>
+    <div class="field" style="margin:0"><label for="u3">Объект</label><select id="u3"><option>Все объекты</option><option>Релиз</option><option>Группа</option><option>Модель</option><option>Устройство</option><option>Выгрузка</option></select></div>
+    <button class="btn quiet block" style="margin:12px 0 0" data-toast="Ссылка скопирована">Копировать ссылку на отбор</button>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Сбросить всё</button><button class="btn primary" data-close>Готово</button></div>
+</div></div>
+<div class="sheet" id="export" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Экспорт действий пользователей</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="effect">Строк по текущему отбору: <b>37</b><br><span class="sm muted">Не больше 100 000 за один раз.</span></div>
+    <label class="radio"><input type="radio" name="f" checked><span>CSV<br><span class="sm muted">Для Excel и таблиц. UTF-8, разделитель запятая.</span></span></label>
+    <label class="radio"><input type="radio" name="f"><span>JSON Lines<br><span class="sm muted">Для скриптов: одна запись в строке.</span></span></label>
+    <p class="sm muted" style="margin:0">В файле все поля записи, время в UTC. Выгрузка записывается в действия пользователей.</p>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Файл готов.">Выгрузить</button></div>
+</div></div>
+<div class="sheet" id="entry" hidden role="dialog" aria-modal="true" aria-label="Запись"><div class="sheet-box full">
+  <div class="sheet-head"><h2>Релиз загружен</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <dl class="kv"><dt>Номер записи</dt><dd class="id">2041</dd><dt>Время</dt><dd>29.12.2026, 11:20:04<br><span class="id muted">2026-12-29T09:20:04Z</span></dd><dt>Пользователь</dt><dd>operator@example.test</dd><dt>Действие</dt><dd class="id">release.create</dd><dt>Тип объекта</dt><dd>Релиз</dd><dt>Объект</dt><dd class="id">00000000-0000-4000-a000-000000000014</dd></dl>
+    <h3 style="margin-bottom:6px">Подробности</h3><pre class="json">{
+  "name": "esp32-s3 1.4.0"
+}</pre>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-toast="Скопировано">Копировать JSON</button><button class="btn primary" data-close>Закрыть</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

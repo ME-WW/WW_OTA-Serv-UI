@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Изменить состав · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body class="has-bar" data-title="Изменить состав" data-back="group.html" data-section="groups" data-defaults="mode=edit&file=none">
+<main>
+  <div class="field"><label for="gn">Название</label>
+    <input id="gn" value="Тестовый стенд" data-if="mode=edit"><input id="gn" placeholder="Тестовый стенд, Львов" data-if="mode=new"></div>
+  <div class="field"><label for="gs">Серийные номера, по одному в строке</label>
+    <textarea id="gs" rows="8" class="id" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="WW-S3-001042" data-if="mode=edit">WW-DEMO-000101
+WW-DEMO-000102
+WW-DEMO-000103
+WW-DEMO-000107
+WW-DEMO-009001</textarea>
+    <textarea id="gs" rows="8" class="id" autocapitalize="characters" spellcheck="false" placeholder="WW-S3-001042" data-if="mode=new"></textarea>
+    <span class="hint">Добавить из файла .txt или .csv (по номеру в строке или колонка «Серийный номер»):</span>
+    <label class="btn block filebtn">Выбрать файл<input type="file" accept=".txt,.csv" aria-label="Файл с серийными номерами"></label>
+    <span class="err" role="alert" data-if="file=error">В файле две колонки серийного номера. Оставьте одну. Список не изменён.</span>
+  </div>
+  <div role="status">
+    <p class="sm muted" data-if="file=ok">Из файла добавлено: 3.</p>
+    <p class="sm" data-if="mode=edit"><b>14</b> номеров, esp32-s3: 11, stm32f407: 1, ещё не выходили на связь: 2. Повторы убраны: 1</p>
+    <p class="sm muted" data-if="mode=new">Вставьте номера или выберите файл.</p>
+  </div>
+</main>
+<div class="savebar"><a class="btn" href="group.html">Отмена</a>
+  <button class="btn primary" data-sheet="save" data-if="mode=edit">Сохранить</button><a class="btn primary" href="group.html?state=free" data-if="mode=new">Создать группу</a></div>
+<div class="sheet" id="save" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Сохранить изменения группы?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><p style="margin:0">Группе назначен действующий релиз <b>esp32-s3 1.4.0</b>. Добавленные устройства получат его при следующем выходе на связь. Убранные перестанут его получать; уже обновившиеся останутся на нём.</p></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Группа сохранена">Сохранить</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

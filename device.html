@@ -38,7 +38,7 @@ function nextPanel(d){
     body=`<div class="head" style="margin:8px 0 0"><div><a class="id big" href="#release" data-rel="${n.r.id}">${n.r.version}</a> ${targetBadge(n.r)}<p class="sec sm" style="margin:4px 0 0">Почему: ${n.why}.</p></div>
       ${!same&&d.seen!=null?S('waiting','','lg'):''}</div>
       ${!same?`<p class="sec sm" style="margin:8px 0 0">Ещё не приходило за этой прошивкой. Последняя связь: ${rel(d.seen)}${d.transport==='ble'?'. Получит её, когда пользователь подключится из мобильного приложения':''}.</p>`:''}
-      ${same&&['rolled_back','failed'].includes(same.state)?note('warn','warn','По правилу выдачи получит этот же релиз снова',`Релиз ${n.r.version} действует, а версия на устройстве ниже. Откат или сбой правило не учитывает: чтобы остановить повторы, отзовите релиз.`):''}
+      ${same&&['rolled_back','failed'].includes(same.state)?note('info','info','Этот релиз устройству больше не предлагается',`После отката или сбоя ${n.r.version} ему не выдаётся. Исправление выпускается новой версией.`):''}
       ${active?'<p class="sec sm" style="margin:8px 0 0">Обновление уже начато, см. ниже.</p>':''}`;
   }
   return `<section class="panel pad" aria-labelledby="next-h"><h2 id="next-h">Что получит при следующем выходе на связь</h2>${body}</section>`;

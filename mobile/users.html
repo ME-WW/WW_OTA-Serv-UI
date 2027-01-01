@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Пользователи · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Пользователи" data-section="users">
+<template id="bar"><button class="btn" data-sheet="add" data-min="admin">Добавить пользователя</button></template>
+<main>
+  <div class="panel blank" data-only="viewer"><h2>Недостаточно прав</h2><p>Роль viewer не позволяет открыть эту страницу. Обратитесь к администратору.</p><a class="btn" href="devices.html">К устройствам</a></div>
+  <div class="panel blank" data-only="operator"><h2>Недостаточно прав</h2><p>Роль operator не позволяет открыть эту страницу. Обратитесь к администратору.</p><a class="btn" href="devices.html">К устройствам</a></div>
+  <ul class="list" data-min="admin">
+<li><div class="item "><div class="row main" style="overflow-wrap:anywhere">admin@example.test</div><div class="row"><span><span class="st ok"><svg class="i"><use href="#i-dot"/></svg>Активен</span> <span class="meta">(вы)</span></span></div>
+<div class="row"><select aria-label="Роль admin@example.test" style="width:160px" disabled><option selected>admin</option><option>operator</option><option>viewer</option></select><span class="meta">Свою запись изменить нельзя</span></div></div></li>
+<li><div class="item "><div class="row main" style="overflow-wrap:anywhere">operator@example.test</div><div class="row"><span class="st bad"><svg class="i"><use href="#i-lock"/></svg>Вход заблокирован</span></div>
+<div class="row"><select aria-label="Роль operator@example.test" style="width:160px" ><option>admin</option><option selected>operator</option><option>viewer</option></select><button class="btn" data-sheet="unlock">Снять блокировку</button><button class="btn danger" data-sheet="off">Отключить</button></div></div></li>
+<li><div class="item "><div class="row main" style="overflow-wrap:anywhere">viewer@example.test</div><div class="row"><span class="st ok"><svg class="i"><use href="#i-dot"/></svg>Активен</span></div>
+<div class="row"><select aria-label="Роль viewer@example.test" style="width:160px" onchange="document.querySelector(&quot;[data-sheet=role]&quot;).click()"><option>admin</option><option>operator</option><option selected>viewer</option></select><button class="btn danger end" data-sheet="off">Отключить</button></div></div></li>
+<li><div class="item dim"><div class="row main" style="overflow-wrap:anywhere">former@example.test</div><div class="row"><span class="st idle"><svg class="i"><use href="#i-slash"/></svg>Отключён</span></div>
+<div class="row"><select aria-label="Роль former@example.test" style="width:160px" disabled><option>admin</option><option selected>operator</option><option>viewer</option></select><button class="btn end" data-sheet="on">Включить</button></div></div></li>
+  </ul>
+  <button data-sheet="role" hidden></button>
+</main>
+<div class="sheet" id="add" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Новый пользователь</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><label for="ue">Эл. почта</label><input id="ue" type="email" autocomplete="off"></div>
+    <div class="field"><label for="up">Временный пароль</label><input id="up" type="password" autocomplete="new-password"><span class="hint">Не короче 12 символов. Второй фактор пользователь настроит при первом входе.</span></div>
+    <div class="field" style="margin:0"><label for="ur">Роль</label><select id="ur"><option>viewer</option><option>operator</option><option>admin</option></select></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Пользователь добавлен">Добавить</button></div>
+</div></div>
+<div class="sheet" id="role" hidden role="dialog" aria-modal="true"><div class="sheet-box"><div class="sheet-head"><h2>Изменить роль?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div><div class="sheet-body"><p style="margin:0">viewer@example.test получит роль <b>operator</b>.</p></div><div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Роль изменена">Изменить роль</button></div></div></div>
+<div class="sheet" id="unlock" hidden role="dialog" aria-modal="true"><div class="sheet-box"><div class="sheet-head"><h2>Снять блокировку входа для operator@example.test?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div><div class="sheet-body"><p style="margin:0">Вход заблокирован после неудачных попыток. Снятие обнулит счёт неудачных попыток этой учётной записи.</p></div><div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Блокировка снята">Снять блокировку</button></div></div></div>
+<div class="sheet" id="off" hidden role="dialog" aria-modal="true"><div class="sheet-box"><div class="sheet-head"><h2>Отключить viewer@example.test?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div><div class="sheet-body"><p style="margin:0">Пользователь не сможет входить в панель. Его действия останутся в разделе «Действия пользователей». Включить можно позже.</p></div><div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-toast="Пользователь отключён">Отключить</button></div></div></div>
+<div class="sheet" id="on" hidden role="dialog" aria-modal="true"><div class="sheet-box"><div class="sheet-head"><h2>Включить former@example.test?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div><div class="sheet-body"><p style="margin:0">Пользователь снова сможет входить в панель.</p></div><div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Пользователь включён">Включить</button></div></div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

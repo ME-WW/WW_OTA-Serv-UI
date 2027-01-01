@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Релизы · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Релизы" data-section="releases" data-defaults="tab=list">
+<template id="bar"><a class="btn" href="upload.html" data-min="operator">Загрузить пакет</a></template>
+<main>
+  <nav class="tabs" aria-label="Релизы">
+    <a href="releases.html" data-if="tab=list" aria-current="page">Список</a><a href="releases.html" data-if="tab=history">Список</a>
+    <a href="releases.html?tab=history" data-if="tab=list">История изменений</a><a href="releases.html?tab=history" data-if="tab=history" aria-current="page">История изменений</a>
+  </nav>
+  <div data-if="tab=list">
+    <details class="rule"><summary><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Кто какую прошивку получает</summary><p>Устройство само приходит за прошивкой. Если его номер есть в группе действующего тестового релиза, оно получает этот релиз, иначе новейший действующий релиз своей модели. Прошивка выдаётся, только если её код версии выше, чем на устройстве, и подходит ревизия. После отката или сбоя тот же релиз устройству не предлагается.</p></details>
+    <div class="row" style="margin-bottom:8px"><select aria-label="Модель" style="width:180px"><option>Все модели</option><option>esp32-s3</option><option>stm32f407</option></select><span class="fresh"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>обновляется каждые 10 с</span></div>
+    <ul class="list">
+<li><a class="item " href="release.html">
+  <div class="row"><span class="main"><span class="id">1.4.0</span> <span class="meta">esp32-s3, код 14</span></span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Действует</span></span></div>
+  <div class="row"><span class="st warn"><svg class="i"><use href="#i-group"/></svg>Группа</span><span class="meta">Тестовый стенд</span></div>
+  <div class="row meta"><span>Обновились 9 · Откат 2 · Сбой 1</span></div>
+  <div class="row meta">Загружен 29.12.2026, 11:20</div>
+</a></li>
+<li><a class="item " href="release.html?state=all">
+  <div class="row"><span class="main"><span class="id">2.4.1</span> <span class="meta">stm32f407, код 24</span></span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Действует</span></span></div>
+  <div class="row"><span class="st info"><svg class="i"><use href="#i-layers"/></svg>Все устройства</span><span class="meta">новейший для всех</span></div>
+  <div class="row meta"><span>Обновились 57 · Откат 0 · Сбой 1</span></div>
+  <div class="row meta">Загружен 27.12.2026, 16:05</div>
+</a></li>
+<li><a class="item " href="release.html?state=all">
+  <div class="row"><span class="main"><span class="id">1.3.0</span> <span class="meta">esp32-s3, код 13</span></span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Действует</span></span></div>
+  <div class="row"><span class="st info"><svg class="i"><use href="#i-layers"/></svg>Все устройства</span><span class="meta">новейший для всех</span></div>
+  <div class="row meta"><span>Обновились 104 · Откат 1 · Сбой 0</span></div>
+  <div class="row meta">Загружен 20.12.2026, 10:42</div>
+</a></li>
+<li><a class="item dim" href="release.html?state=retired">
+  <div class="row"><span class="main"><span class="id">1.2.5</span> <span class="meta">esp32-s3, код 12</span></span><span class="end"><span class="st idle"><svg class="i"><use href="#i-slash"/></svg>Отозван</span></span></div>
+  <div class="row"><span class="st info"><svg class="i"><use href="#i-layers"/></svg>Все устройства</span><span class="meta"></span></div>
+  <div class="row meta"><span>Обновились 18 · Откат 4 · Сбой 2</span></div>
+  <div class="row meta">Загружен 09.12.2026, 09:15</div>
+</a></li>
+    </ul>
+  </div>
+  <div data-if="tab=history">
+    <div class="field"><label for="hm">Модель</label><select id="hm"><option>esp32-s3</option><option>stm32f407</option></select></div>
+    <ul class="list">
+      <li><a class="item" href="release.html"><div class="row"><span class="main"><span class="id">1.4.0</span> <span class="meta">код 14</span></span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Действует</span></span></div><div class="row meta">тест: Тестовый стенд · 29.12.2026, 11:20</div><div class="row">Пример текста: исправлено восстановление связи после сна.</div></a></li>
+      <li><a class="item" href="release.html?state=all"><div class="row"><span class="main"><span class="id">1.3.0</span> <span class="meta">код 13</span></span><span class="end"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Действует</span></span></div><div class="row meta">20.12.2026, 10:42</div><div class="row">Пример текста: новый режим индикации.</div></a></li>
+      <li><a class="item" href="release.html?state=retired"><div class="row"><span class="main"><span class="id">1.2.5</span> <span class="meta">код 12</span></span><span class="end"><span class="st idle"><svg class="i"><use href="#i-slash"/></svg>Отозван</span></span></div><div class="row meta">09.12.2026, 09:15</div><div class="row muted">не записано</div></a></li>
+    </ul>
+  </div>
+</main>
+<script src="assets/ui.js"></script>
+</body>
+</html>

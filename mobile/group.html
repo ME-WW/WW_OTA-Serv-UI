@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Группа · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Группа" data-back="groups.html" data-section="groups" data-defaults="state=active">
+<main>
+  <div class="title"><h1>Тестовый стенд</h1></div>
+  <p class="sec">14 устройств. Создал operator@example.test.</p>
+  <div class="note info" role="status" data-if="state=active"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><div><b>Группе назначен действующий релиз</b><p><a href="release.html">esp32-s3 1.4.0</a>. Удалить группу нельзя, пока релиз не отозван или не выпущен для всех. Изменения состава сразу влияют на то, кто его получит.</p></div></div>
+  <a class="btn primary block" href="group-edit.html" data-min="operator">Изменить состав</a>
+  <ul class="list">
+    <li><a class="item" href="device.html"><div class="row"><span class="id main">WW-DEMO-000101</span><span class="meta end">1 мин назад</span></div><div class="row meta"><span>esp32-s3 · версия <span class="id">1.3.0</span></span></div></a></li>
+    <li><a class="item" href="device.html"><div class="row"><span class="id main">WW-DEMO-000102</span><span class="meta end">3 мин назад</span></div><div class="row meta"><span>esp32-s3 · версия <span class="id">1.3.0</span></span></div></a></li>
+    <li><a class="item" href="device.html"><div class="row"><span class="id main">WW-DEMO-000103</span><span class="meta end">12 мин назад</span></div><div class="row meta"><span>stm32f407 · версия <span class="id">2.4.0</span></span></div></a></li>
+    <li><a class="item" href="device.html"><div class="row"><span class="id main">WW-DEMO-000107</span><span class="meta end">18 мин назад</span></div><div class="row meta"><span>esp32-s3 · версия <span class="id">1.4.0</span></span></div></a></li>
+    <li><div class="item"><div class="row"><span class="id main">WW-DEMO-009001</span></div><div class="row"><span class="st idle"><svg class="i"><use href="#i-clock"/></svg>Ещё не выходило на связь</span></div></div></li>
+  </ul>
+  <div class="listfoot"><span>Показано 5 из 14</span><button class="btn">Показать ещё</button></div>
+  <div data-min="operator">
+    <button class="btn danger block" disabled data-if="state=active">Удалить группу</button>
+    <button class="btn danger block" data-sheet="del" data-if="state=free">Удалить группу</button>
+  </div>
+</main>
+<div class="sheet" id="del" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Удалить группу «Тестовый стенд»?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><p style="margin:0">Список номеров (14) будет удалён. Сами устройства и их история останутся. Восстановить список нельзя.</p></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-go="groups.html">Удалить группу</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

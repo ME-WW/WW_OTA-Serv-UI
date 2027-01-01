@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Вход · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-defaults="step=password">
+<main class="auth">
+  <div class="box">
+    <div data-if="step=password|invalid|locked|address|expired">
+      <h1>Вход в панель OTA</h1>
+      <p class="sec">Обновление прошивок устройств</p>
+      <div class="note bad" role="alert" data-if="step=invalid"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><div><b>Не удалось войти</b><p>Проверьте почту и пароль.</p></div></div>
+      <div class="note bad" role="alert" data-if="step=locked"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Вход временно заблокирован</b><p>5 неудачных попыток подряд. Повторите через 15 минут.</p></div></div>
+      <div class="note bad" role="alert" data-if="step=address"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Вход временно заблокирован</b><p>Слишком много неудачных входов с этого адреса. Повторите через 15 минут.</p></div></div>
+      <div class="note warn" role="status" data-if="step=expired"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><div><b>Сессия истекла</b><p>Войдите снова, и вы вернётесь на ту же страницу.</p></div></div>
+      <div class="field"><label for="email">Эл. почта</label><input id="email" type="email" inputmode="email" autocomplete="username" value="admin@example.test"></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" value="не-настоящий"></div>
+      <button class="btn primary block" data-go="login.html?step=code">Продолжить</button>
+    </div>
+    <div data-if="step=code|wrong|setup">
+      <h1 data-if="step=code|wrong">Код из приложения</h1>
+      <p class="sec" data-if="step=code|wrong">Откройте приложение-аутентификатор.</p>
+      <h1 data-if="step=setup">Настройте второй фактор</h1>
+      <div data-if="step=setup">
+        <p class="sec">Отсканируйте код приложением-аутентификатором и введите 6 цифр. Это нужно сделать один раз.</p>
+        <a class="btn block" href="#totp">Открыть в приложении-аутентификаторе</a>
+        <svg class="qr" viewBox="0 0 21 21" role="img" aria-label="QR-код для приложения-аутентификатора (пример)" shape-rendering="crispEdges"><path fill="#000" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#000" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM12 4h1v3h-1zM8 8h3v2H8zM13 9h2v2h-2zM17 8h3v1h-3zM1 9h3v2H1zM9 13h2v3H9zM13 14h4v1h-4zM18 12h2v4h-2zM12 18h3v2h-3zM17 18h2v2h-2z"/></svg>
+        <p class="sm muted" style="text-align:center">Не сканируется? Ключ: <span class="id">DEMO DEMO DEMO DEMO</span></p>
+        <button class="btn block" data-toast="Скопировано">Копировать ключ</button>
+      </div>
+      <div class="field"><label for="otp">Код из 6 цифр</label>
+        <input class="otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" data-if="step=code|setup">
+        <input class="otp" id="otp" inputmode="numeric" value="" aria-invalid="true" data-if="step=wrong">
+        <span class="hint" data-if="step=code|setup">Код можно вставить из буфера целиком.</span>
+        <span class="err" role="alert" data-if="step=wrong"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Код не подошёл. Дождитесь следующего кода и введите его.</span>
+      </div>
+      <button class="btn primary block" data-go="devices.html">Войти</button>
+      <a class="btn quiet block" href="login.html">Войти под другой учётной записью</a>
+    </div>
+  </div>
+</main>
+<script src="assets/ui.js"></script>
+</body>
+</html>

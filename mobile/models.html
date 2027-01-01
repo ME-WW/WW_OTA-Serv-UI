@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Модели · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Модели" data-section="models">
+<template id="bar"><button class="btn" data-sheet="add" data-min="admin">Добавить модель</button></template>
+<main>
+  <p class="sec sm">Справочник моделей устройств. Код модели указан в манифесте пакета и при регистрации устройства, поэтому после создания не меняется.</p>
+  <ul class="list">
+    <li><div class="item"><div class="row"><span class="id main">esp32-s3</span></div><div class="row">Контроллер на ESP32-S3</div><div class="row meta"><a class="tap" href="devices.html?view=filtered">Устройств: 96</a><span>Релизов: 5</span></div><div data-min="admin"><div class="row"><button class="btn" data-sheet="ren">Переименовать</button><span class="meta">используется, удалить нельзя</span></div></div></div></li>
+    <li><div class="item"><div class="row"><span class="id main">stm32f407</span></div><div class="row">Контроллер на STM32F407</div><div class="row meta"><a class="tap" href="devices.html?view=filtered">Устройств: 32</a><span>Релизов: 3</span></div><div data-min="admin"><div class="row"><button class="btn" data-sheet="ren">Переименовать</button><span class="meta">используется, удалить нельзя</span></div></div></div></li>
+    <li><div class="item"><div class="row"><span class="id main">demo-board</span></div><div class="row">Пример без устройств и релизов</div><div class="row meta" style="min-height:44px"><span>Устройств: 0</span><span>Релизов: 0</span></div><div data-min="admin"><div class="row"><button class="btn" data-sheet="ren">Переименовать</button><button class="btn danger" data-sheet="del">Удалить</button></div></div></div></li>
+  </ul>
+</main>
+<div class="sheet" id="add" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Новая модель</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><label for="mc">Код</label><input id="mc" class="id" placeholder="esp32-s3-v2" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="hint">Как в манифесте пакета. Изменить после создания нельзя.</span></div>
+    <div class="field" style="margin:0"><label for="mn">Название</label><input id="mn"></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Модель добавлена">Добавить модель</button></div>
+</div></div>
+<div class="sheet" id="ren" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Переименовать demo-board</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><div class="field" style="margin:0"><label for="rn">Название</label><input id="rn" value="Пример без устройств и релизов"><span class="hint">Код demo-board не меняется.</span></div></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn primary" data-toast="Название изменено">Сохранить</button></div>
+</div></div>
+<div class="sheet" id="del" hidden role="dialog" aria-modal="true"><div class="sheet-box">
+  <div class="sheet-head"><h2>Удалить модель demo-board?</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body"><p style="margin:0">У модели нет устройств и релизов. Пакеты с этим кодом после удаления будут отклоняться.</p></div>
+  <div class="sheet-foot"><button class="btn" data-close>Отмена</button><button class="btn solid-danger" data-toast="Модель удалена">Удалить модель</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

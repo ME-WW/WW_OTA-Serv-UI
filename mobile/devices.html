@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Устройства · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Устройства" data-section="devices" data-defaults="view=all">
+<main>
+  <p class="sec sm">Кто выходил на связь за последние 24 часа. История обновлений — в <a href="log.html">журнале устройств</a>.</p>
+  <div class="note warn" role="status" data-if="view=stale"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b>Нет связи с сервером</b><p>Показаны данные на 14:31:40. Они могли измениться. Повторяем запрос каждые 10 секунд.</p></div></div>
+  <div class="searchrow">
+    <input type="search" aria-label="Серийный номер" placeholder="Серийный номер" enterkeyhint="search" data-if="view=all|stale|filtered">
+    <input type="search" aria-label="Серийный номер" value="WW-DEMO-000999" data-if="view=search">
+    <button class="btn" data-sheet="filters"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры<span class="count" data-if="view=filtered">2</span></button>
+  </div>
+  <div class="strip" role="group" aria-label="Отбор по состоянию обновления">
+    <button aria-pressed="true" data-if="view=all|stale|search">Все</button><button aria-pressed="false" data-if="view=filtered">Все</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Откат</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Сбой</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Скачивают</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>Устанавливают</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg>Получили задание</button>
+    <button aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Обновились</button>
+  </div>
+  <div class="chips" aria-label="Активные фильтры" data-if="view=filtered">
+    <button class="chip" data-remove aria-label="Убрать фильтр «Модель»">Модель: <b>esp32-s3</b><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="chip" data-remove aria-label="Убрать фильтр «Версия»">Версия: <b>1.3.0</b><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="btn quiet" data-go="devices.html">Сбросить всё</button>
+  </div>
+  <div class="row meta" style="margin-bottom:8px" role="status">
+    <span data-if="view=all|stale">На связи за 24 часа: 128</span>
+    <span data-if="view=filtered">На связи за 24 часа: 128. Подходит под отбор: 41</span>
+    <span data-if="view=search">Поиск по всему реестру, включая молчащих дольше 24 часов. Найдено: 1</span>
+    <span class="fresh" data-if="view=all|filtered|search"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>обновляется каждые 10 с</span>
+    <span class="fresh" data-if="view=stale"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>данные от 14:31</span>
+  </div>
+  <ul class="list" data-if="view=all|stale|filtered">
+<li><a class="item " href="device.html">
+  <div class="row"><span class="id main">WW-DEMO-000101</span><span class="meta end">1 мин назад</span></div>
+  <div class="row"><span class="ver2"><span class="id">1.3.0</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span class="id">1.4.0</span></span><span class="end"><span class="st info"><svg class="i"><use href="#i-down"/></svg>Скачивается</span> <span class="meta">42%</span></span></div>
+  <div class="row meta"><span>esp32-s3 · версия <span class="id">1.3.0</span></span></div>
+</a></li>
+<li><a class="item " href="device.html">
+  <div class="row"><span class="id main">WW-DEMO-000102</span><span class="meta end">3 мин назад</span></div>
+  <div class="row"><span class="ver2"><span class="id">1.3.0</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span class="id">1.4.0</span></span><span class="st warn"><svg class="i"><use href="#i-back"/></svg>Откат</span></div>
+  <div class="row meta"><span>esp32-s3 · версия <span class="id">1.3.0</span></span><span class="id end">selftest_failed</span></div>
+</a></li>
+<li><a class="item " href="device.html">
+  <div class="row"><span class="id main">WW-DEMO-000103</span><span class="meta end">12 мин назад</span></div>
+  <div class="row"><span class="ver2"><span class="id">2.4.0</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span class="id">2.4.1</span></span><span class="st bad"><svg class="i"><use href="#i-x"/></svg>Сбой</span></div>
+  <div class="row meta"><span>stm32f407 · версия <span class="id">2.4.0</span></span><span class="id end">hash_mismatch</span></div>
+</a></li>
+<li><a class="item " href="device.html">
+  <div class="row"><span class="id main">WW-DEMO-000104</span><span class="meta end">25 мин назад</span></div>
+  <div class="row"><span class="ver2"><span class="id">1.2.0</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span class="id">1.3.0</span></span><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Обновилось</span></div>
+  <div class="row meta"><span>esp32-s3 · версия <span class="id">1.3.0</span></span></div>
+</a></li>
+<li><a class="item " href="device.html">
+  <div class="row"><span class="id main">WW-DEMO-000105</span><span class="meta end">2 ч назад</span></div>
+  <div class="row"><span class="ver2"><span class="id">2.4.0</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span class="id">2.4.1</span></span><span class="st idle"><svg class="i"><use href="#i-box"/></svg>Получило задание</span></div>
+  <div class="row meta"><span>stm32f407 · версия <span class="id">2.4.0</span></span><span class="warnline end">ждёт выхода на связь</span></div>
+</a></li>
+    <li><a class="item" href="device.html?state=blocked"><div class="row"><span class="id main">WW-DEMO-000106</span><span class="meta end">5 ч назад</span></div><div class="row meta">обновлений не было</div><div class="row meta"><span>esp32-s3 · версия <span class="id">1.2.0</span></span><span class="end">заблокировано</span></div></a></li>
+  </ul>
+  <ul class="list" data-if="view=search">
+    <li><a class="item dim" href="device.html"><div class="row"><span class="id main">WW-DEMO-000999</span><span class="meta end">6 дн. назад</span></div><div class="row meta">обновлений не было</div><div class="row meta"><span>esp32-s3 · версия <span class="id">1.2.0</span></span><span class="warnline end">молчит дольше 24 ч</span></div></a></li>
+  </ul>
+  <div class="listfoot" data-if="view=all|stale"><span>Показано 50 из 128</span><button class="btn">Показать ещё 50</button></div>
+</main>
+<div class="sheet" id="filters" hidden role="dialog" aria-modal="true" aria-label="Фильтры"><div class="sheet-box">
+  <div class="sheet-head"><h2>Фильтры</h2><button class="btn" data-close aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><label for="fm">Модель</label><select id="fm"><option>Все модели</option><option>esp32-s3</option><option>stm32f407</option></select></div>
+    <div class="field"><label for="fv">Версия</label><select id="fv"><option>Все версии</option><option>1.4.0</option><option>1.3.0</option><option>2.4.1</option></select></div>
+    <button class="btn quiet block" style="margin:12px 0 0" data-toast="Ссылка скопирована">Копировать ссылку на отбор</button>
+  </div>
+  <div class="sheet-foot"><button class="btn" data-go="devices.html">Сбросить всё</button><button class="btn primary" data-go="devices.html?view=filtered">Готово</button></div>
+</div></div>
+<script src="assets/ui.js"></script>
+</body>
+</html>

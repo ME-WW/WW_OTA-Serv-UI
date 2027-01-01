@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Группы · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Группы" data-section="groups">
+<template id="bar"><a class="btn" href="group-edit.html?mode=new" data-min="operator">Создать группу</a></template>
+<main>
+  <p class="sec sm">Именованные списки серийных номеров. Группе можно выпустить тестовый релиз.</p>
+  <ul class="list">
+    <li><a class="item" href="group.html"><div class="row"><span class="main">Тестовый стенд</span><span class="meta end">29.12.2026</span></div><div class="row meta">Номеров: 14 · Ещё не выходили: 2</div><div class="row meta"><span>Действующий релиз: <span class="id">esp32-s3 1.4.0</span></span></div></a></li>
+    <li><a class="item" href="group.html?state=free"><div class="row"><span class="main">Пилотные объекты (пример)</span><span class="meta end">12.12.2026</span></div><div class="row meta">Номеров: 62 · Ещё не выходили: 0</div><div class="row meta">Действующий релиз: нет</div></a></li>
+    <li><a class="item" href="group.html?state=free"><div class="row"><span class="main">Склад, партия декабря (пример)</span><span class="meta end">03.12.2026</span></div><div class="row meta">Номеров: 240 · Ещё не выходили: 240</div><div class="row meta">Действующий релиз: нет</div></a></li>
+  </ul>
+</main>
+<script src="assets/ui.js"></script>
+</body>
+</html>
