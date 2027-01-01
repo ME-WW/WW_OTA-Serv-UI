@@ -8,7 +8,6 @@ const REG={
   login:['Вход','login'],'login-error':['Вход: неверные данные','login'],'login-locked':['Вход: временно заблокирован','login'],'totp-setup':['Вход: настройка второго фактора','login'],totp:['Вход: код','login'],'totp-error':['Вход: неверный код','login'],expired:['Сессия истекла','login'],
   devices:['Устройства: за 24 часа','devices'],
   device:['Устройство: скачивает','device'],'device-offline':['Устройство: связь пропала на загрузке','device'],'device-waiting':['Устройство: ждёт выхода на связь','device'],'device-rollback':['Устройство: откат','device'],'device-failed':['Устройство: сбой','device'],'device-ok':['Устройство: обновилось тестовым','device'],'device-blocked':['Устройство: заблокировано','device'],'device-new':['Устройство: ещё не выходило','device'],
-  register:['Регистрация устройства','register'],'register-conflict':['Регистрация: номер занят','register'],registered:['Регистрация: готово','register'],
   releases:['Релизы','releases'],release:['Релиз: для всех','release'],'release-test':['Релиз: тестовый, для группы','release'],'release-bad':['Релиз: много откатов','release'],'release-retired':['Релиз: отозван','release'],
   upload:['Загрузка: выбор файла','upload'],'upload-target':['Загрузка: кому выпустить (всем)','upload'],'upload-group':['Загрузка: кому выпустить (группе)','upload'],'upload-progress':['Загрузка: идёт','upload'],'upload-ok':['Загрузка: выпущен всем','upload'],'upload-ok-group':['Загрузка: выпущен группе','upload'],
   ...Object.fromEntries(['unknown_model','bad_signature','unknown_key','size_mismatch','hash_mismatch','bad_package','conflict','too_large'].map(c=>['upload-'+c,['Загрузка: отказ, '+c,'upload']])),
@@ -16,7 +15,7 @@ const REG={
   groups:['Группы','groups'],group:['Группа: состав','group'],'group-new':['Группа: новая','group'],
   log:['Журнал устройств','log'],audit:['Действия пользователей','audit'],keys:['Ключи','keys'],users:['Пользователи и токены','users'],forbidden:['Нет прав','forbidden']
 };
-const PAGE_DEFAULT={index:'index',login:'login',devices:'devices',device:'device',register:'register',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',keys:'keys',users:'users',forbidden:'forbidden'};
+const PAGE_DEFAULT={index:'index',login:'login',devices:'devices',device:'device',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',keys:'keys',users:'users',forbidden:'forbidden'};
 
 /* ===== Состояние прототипа: переносится между страницами в адресе ===== */
 const Q=new URLSearchParams(location.search);
@@ -220,7 +219,6 @@ document.addEventListener('click',e=>{
   else if('ok' in d){const x=$('#dlg'),{next,done,goto}=x.dataset;closeDlg();if(next)openDlg(next);else if(goto)goTo(goto);else if(done)toast(done)}
   else if(d.do==='retry'){U.state='data';$('#p-state').value='data';refresh()}
   else if(d.do==='copy')toast('Скопировано');
-  else if(d.do==='cert')toast('Прототип: файл сертификата не создаётся');
   else if(d.do==='run-export')runExport();
   else if(d.do==='cancel-export'){clearTimeout(job);closeDlg()}
   else if(d.do==='share'){syncUrl();if(navigator.clipboard)navigator.clipboard.writeText(location.href).catch(()=>{});toast('Ссылка на отбор скопирована')}

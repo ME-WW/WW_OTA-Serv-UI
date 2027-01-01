@@ -43,7 +43,7 @@ V.devices=['Устройства','viewer','devices',()=>{
   const total=D.filter(online).length;
   const tabs=[['','Все',''],['rolled_back','Откат',ic('back')],['failed','Сбой',ic('x')],['downloading','Скачивают',ic('down')],['installing','Устанавливают',ic('spin')],['offered','Получили задание',ic('box')],['confirmed','Обновились',ic('check')]];
   const chips=KEYS.filter(k=>lf[k]).map(k=>[k,NAMES[k],k==='state'?ST[lf[k]][2]:lf[k],true]);
-  return head('Устройства',go('Зарегистрировать устройство','admin','register'),
+  return head('Устройства','',
     'Кто выходил на связь за последние 24 часа. История обновлений — в <a href="#log">журнале устройств</a>.')+staleNote()+
   gap('итог последнего обновления в списке','<p class="sec">В <span class="id">Device</span> есть только незавершённый <span class="id">active_deployment</span>. Чтобы показывать откат и сбой в строке и отбирать по ним, нужно поле с последним деплойментом.</p>')+
   `<div class="tabs" role="group" aria-label="Отбор по состоянию обновления">${tabs.map(t=>`<button data-state="${t[0]}" aria-pressed="${lf.state===t[0]}">${t[2]}${t[1]}</button>`).join('')}</div>`+
@@ -54,8 +54,8 @@ V.devices=['Устройства','viewer','devices',()=>{
   `<p class="sm muted" role="status">${!ready?'&nbsp;':sn()?`Поиск по всему реестру, включая молчащих дольше 24 часов. Найдено: ${fmt(current.length)}`:`На связи за 24 часа: ${fmt(total)}${chips.length?`. Подходит под отбор: ${fmt(current.length)}`:''}`}</p>`+
   table([['Устройство'],['Модель'],['Версия'],['Последнее обновление'],['Последняя связь']],rows(current),{sticky:true,caption:'Устройства, выходившие на связь за 24 часа, недавние сверху',
     emptyTitle:'За 24 часа никто не выходил на связь',emptyText:'Молчащее устройство можно открыть: введите его серийный номер в поиске.',
-    nomatch:sn()?blank('В реестре такого нет','Поиск шёл по всем зарегистрированным устройствам, включая молчащие дольше 24 часов. Проверьте номер или уберите другие фильтры.','<button class="btn" data-do="reset">Сбросить фильтры</button>')
-      :blank('За 24 часа таких нет','Здесь только те, кто выходил на связь за сутки. Любое зарегистрированное устройство найдётся по серийному номеру, прошлые попытки — в журнале.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),
+    nomatch:sn()?blank('В реестре такого нет','Поиск шёл по всем устройствам списка, включая молчащие дольше 24 часов. Проверьте номер или уберите другие фильтры.','<button class="btn" data-do="reset">Сбросить фильтры</button>')
+      :blank('За 24 часа таких нет','Здесь только те, кто выходил на связь за сутки. Любое известное сервису устройство найдётся по серийному номеру, прошлые попытки — в журнале.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),
     foot:moreFoot(shown,current.length,'more',50)});
 }];
 const apply=keep=>{shown=50;syncUrl();render(keep)};

@@ -82,7 +82,7 @@ function deviceView(){
     <div><dt>Модель</dt><dd>${d.model}</dd></div><div><dt>Ревизия платы</dt><dd>${d.rev}</dd></div><div><dt>Версия прошивки</dt><dd class="id">${d.version||'неизвестна'}</dd></div><div><dt>Связь</dt><dd>${d.transport==='ble'?'BLE через мобильное приложение':'Сеть'}</dd></div>
     <div><dt>Последняя связь</dt><dd>${rel(d.seen)}${d.seen!=null?`<br><span class="sm muted">${dt(ago(d.seen))}</span>`:''}</dd></div>
     <div><dt>Группы</dt><dd>${groups.map(g=>`<a href="#group" data-id="${g.id}">${esc(g.name)}</a>`).join('<br>')||'<span class="muted">нет</span>'}</dd></div>
-    <div><dt>Сертификат действует до</dt><dd>28.12.2031</dd></div></dl></aside></div>`;
+    <div><dt>Ключ платы</dt><dd>${HERO[U.screen]==='WW-S3-005901'?'<span class="muted">нет</span>':'выдан 01.12.2026, 10:12'}</dd></div></dl></aside></div>`;
 }
 Object.keys(REG).filter(k=>REG[k][1]==='device').forEach(k=>V[k]=[REG[k][0],'viewer','devices',deviceView]);
 start('device');

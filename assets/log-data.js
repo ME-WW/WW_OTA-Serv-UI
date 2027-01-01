@@ -4,7 +4,7 @@
 const EV={
   'release.upload':['user','Релиз загружен'],'release.publish_all':['user','Релиз выпущен для всех'],'release.retire':['user','Релиз отозван'],
   'group.create':['user','Группа создана'],'model.create':['user','Модель добавлена'],'group.update':['user','Состав группы изменён'],
-  'device.register':['user','Устройство зарегистрировано'],'device.block':['user','Устройство заблокировано'],'device.unblock':['user','Устройство разблокировано'],'log.export':['user','Выгрузка журнала'],
+  'device.block':['user','Устройство заблокировано'],'device.unblock':['user','Устройство разблокировано'],'log.export':['user','Выгрузка журнала'],
   'auth.login':['user','Вход в панель',1],'auth.failed':['user','Неудачный вход',1],'auth.locked':['user','Вход временно заблокирован',1],
   'user.create':['user','Пользователь добавлен',1],'user.update':['user','Пользователь изменён',1],'key.add':['user','Ключ добавлен',1],'key.revoke':['user','Ключ отозван',1],'token.create':['user','Токен выпущен',1],'token.revoke':['user','Токен отозван',1],
   'update.offered':['service','Обновление предложено'],'url.issued':['service','Выдана ссылка на загрузку'],'package.rejected':['service','Пакет отклонён'],'device.refused':['service','Устройству отказано'],'server.error':['service','Ошибка сервера'],
@@ -66,7 +66,6 @@ const LOG=[];
   [[640,'user.update','Роль m.bondar@example.test: viewer'],[3000,'user.create','Добавлен qa.stand@example.test'],[5200,'user.update','Отключён o.lysenko@example.test'],[7000,'key.add','Добавлен ключ prod-2026-b'],[9100,'key.revoke','Отозван ключ prod-2025'],[4100,'token.create','Выпущен токен ci-firmware'],[8200,'token.revoke','Отозван токен ci-old']]
     .forEach(([m,ev,msg])=>add(ago(m),ev,{actor:admin,message:msg}));
   D.filter(d=>d.status==='blocked').slice(0,12).forEach((d,i)=>add(ago(700+i*777),'device.block',{actor:admin,d}));
-  for(let i=0;i<30;i++)add(ago(1000+i*431),'device.register',{actor:admin,d:D[4700+i]});
   add(ago(4500),'device.unblock',{actor:admin,d:D[20]});
   add(ago(2900),'log.export',{actor:ops[1],message:'Выгружено строк: 1284, csv',details:{rows:1284,format:'csv'}});
   LOG.sort((a,b)=>b.at-a.at);
