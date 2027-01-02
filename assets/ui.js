@@ -5,6 +5,7 @@ const SPRITE="<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hid
 /* ===== Страницы и экраны ===== */
 const REG={
   index:['Все страницы','index'],
+  dashboard:['Дашборд','dashboard'],
   login:['Вход','login'],'login-error':['Вход: неверные данные','login'],'login-locked':['Вход: временно заблокирован','login'],'totp-setup':['Вход: настройка второго фактора','login'],totp:['Вход: код','login'],'totp-error':['Вход: неверный код','login'],expired:['Сессия истекла','login'],
   devices:['Устройства: за 24 часа','devices'],
   device:['Устройство: скачивает','device'],'device-offline':['Устройство: связь пропала на загрузке','device'],'device-waiting':['Устройство: ждёт выхода на связь','device'],'device-rollback':['Устройство: откат','device'],'device-failed':['Устройство: сбой','device'],'device-ok':['Устройство: обновилось тестовым','device'],'device-blocked':['Устройство: заблокировано','device'],'device-new':['Устройство: ещё не выходило','device'],
@@ -15,7 +16,7 @@ const REG={
   groups:['Группы','groups'],group:['Группа: состав','group'],'group-new':['Группа: новая','group'],
   log:['Журнал устройств','log'],audit:['Действия пользователей','audit'],security:['Безопасность','security'],'app-users':['Пользователи приложения','app-users'],keys:['Ключи','keys'],users:['Пользователи и токены','users'],forbidden:['Нет прав','forbidden']
 };
-const PAGE_DEFAULT={index:'index',login:'login',devices:'devices',device:'device',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',security:'security','app-users':'app-users',keys:'keys',users:'users',forbidden:'forbidden'};
+const PAGE_DEFAULT={index:'index',dashboard:'dashboard',login:'login',devices:'devices',device:'device',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',security:'security','app-users':'app-users',keys:'keys',users:'users',forbidden:'forbidden'};
 
 /* ===== Состояние прототипа: переносится между страницами в адресе ===== */
 const Q=new URLSearchParams(location.search);
@@ -190,7 +191,7 @@ let toastT;
 function toast(t){const l=$('#live');l.innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>l.innerHTML='',4000)}
 
 /* ===== Отрисовка ===== */
-const NAV=[['devices','Устройства','chip','viewer'],['releases','Релизы','layers','viewer'],['groups','Группы','group','viewer'],['models','Модели','box','viewer'],['log','Журнал устройств','list','viewer'],['audit','Действия пользователей','clock','viewer'],['security','Безопасность','warn','admin','a'],['keys','Ключи','key','admin','a'],['users','Пользователи','users','admin','a'],['app-users','Пользователи приложения','users','admin','a']];
+const NAV=[['dashboard','Дашборд','wave','viewer'],['devices','Устройства','chip','viewer'],['releases','Релизы','layers','viewer'],['groups','Группы','group','viewer'],['models','Модели','box','viewer'],['log','Журнал устройств','list','viewer'],['audit','Действия пользователей','clock','viewer'],['security','Безопасность','warn','admin','a'],['keys','Ключи','key','admin','a'],['users','Пользователи','users','admin','a'],['app-users','Пользователи приложения','users','admin','a']];
 function render(keepFocus){
   document.documentElement.dataset.theme=U.theme;
   let v=V[U.screen];

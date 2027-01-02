@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Дашборд · OTA, макет для телефона</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/mobile.css">
+</head>
+<body data-title="Дашборд" data-section="dashboard" data-defaults="state=data">
+<main>
+  <p class="sec sm">Что с устройствами и релизами сейчас.</p>
+  <div class="row" style="margin-bottom:8px" data-if="state=data|load|empty|error"><span class="fresh"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>обновляется раз в минуту</span></div>
+  <div class="row" style="margin-bottom:8px" data-if="state=stale"><span class="fresh"><svg class="i" aria-hidden="true"><use href="#i-spin"/></svg>данные от 14:31</span></div>
+  <div class="note warn" role="status" data-if="state=stale"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><div><b>Нет связи с сервером</b><p>Показаны данные на 14:31:40. Они могли измениться. Повторяем запрос каждые 10 секунд.</p></div></div>
+
+  <div data-if="state=load" aria-busy="true" aria-label="Загрузка">
+    <div class="dash"><div class="tiles"><div class="tile wide"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div></div></div>
+    <div class="dash"><div class="tiles"><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div><div class="tile"><div class="skel" style="width:40%;height:24px;margin:6px 0"></div><div class="skel" style="width:80%;margin:6px 0"></div></div></div></div>
+    <div class="panel pad"><div class="skel" style="width:90%;margin:14px 0"></div><div class="skel" style="width:70%;margin:14px 0"></div><div class="skel" style="width:80%;margin:14px 0"></div><div class="skel" style="width:60%;margin:14px 0"></div></div>
+  </div>
+  <div class="panel blank" data-if="state=empty"><h2>Пока нечего показывать</h2><p>Плата появится здесь, когда впервые получит ключ. Прошивку можно выпустить заранее.</p><a class="btn primary" href="upload.html" data-min="operator">Загрузить пакет</a></div>
+  <div class="panel blank" data-if="state=error"><h2>Не удалось загрузить данные</h2><p>Сервер не ответил.</p><button class="btn" data-go="dashboard.html">Повторить</button></div>
+
+  <div data-if="state=data|stale">
+  <section class="dash">
+    <h2>Устройства</h2>
+    <p class="sm muted">Всего в реестре: 4&nbsp;819. Молчащее устройство не считается неисправным: оно придёт за прошивкой само, когда выйдет на связь.</p>
+    <div class="tiles">
+      <a class="tile wide" href="devices.html"><b>2&nbsp;427</b><span>На связи за 24 часа</span></a>
+      <a class="tile" href="devices.html?view=filtered"><b>2&nbsp;392</b><span>Молчат дольше суток</span><small>о них известно только последнее сообщение</small></a>
+      <a class="tile" href="devices.html?view=filtered"><b>36</b><span>Заблокированы</span><small>во всём реестре</small></a>
+    </div>
+  </section>
+
+  <section class="dash">
+    <h2>Последнее обновление</h2>
+    <p class="sm muted">Устройства на связи за 24 часа, по состоянию последней попытки.</p>
+    <div class="tiles">
+      <div class="tile-box"><a class="tile warn" href="devices.html?view=filtered"><b>56</b><span>Откат</span></a><a class="tile-more" href="devices.html?view=filtered">ещё 27 среди молчащих</a></div>
+      <div class="tile-box"><a class="tile bad" href="devices.html?view=filtered"><b>27</b><span>Сбой</span></a><a class="tile-more" href="devices.html?view=filtered">ещё 24 среди молчащих</a></div>
+      <div class="tile-box"><a class="tile " href="devices.html?view=filtered"><b>29</b><span>Скачивают</span><small>без связи больше часа: 8</small></a></div>
+      <div class="tile-box"><a class="tile " href="devices.html?view=filtered"><b>23</b><span>Устанавливают</span><small>без связи больше часа: 2</small></a></div>
+      <div class="tile-box"><a class="tile " href="devices.html?view=filtered"><b>33</b><span>Получили задание</span><small>без связи больше часа: 5</small></a></div>
+      <div class="tile-box"><a class="tile ok" href="devices.html?view=filtered"><b>2&nbsp;238</b><span>Обновились</span></a></div>
+    </div>
+  </section>
+
+  <section class="dash">
+    <div class="dash-head"><h2>Релизы, которые сейчас выдаются</h2><a class="tap" href="releases.html">Все релизы</a></div>
+    <p class="sm muted">Только сообщившие результат: сколько устройств ещё получат релиз, сервис не знает.</p>
+    <ul class="list">
+      <li><a class="item" href="release.html">
+        <div class="row"><span class="main"><span class="id">1.4.0</span> <span class="meta">esp32-s3</span></span><span class="end"><span class="st warn"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg>Группа</span></span></div>
+        <div class="row meta"><span>Тестовый стенд ESP32</span><span class="end">27.12 11:12</span></div>
+        <div class="stacked" role="img" aria-label="Обновились: 7, Откат: 0, Сбой: 0"><i class="confirmed" style="flex:7 1 0;background-color:var(--ok-fill)"></i></div>
+        <ul class="legend"><li><i class="sw" style="background:var(--ok-fill)"></i>Обновились<b>7</b></li><li><i class="sw" style="background:var(--warn-fill)"></i>Откат<b>0</b></li><li><i class="sw" style="background:var(--bad-fill)"></i>Сбой<b>0</b></li></ul>
+      </a></li>
+      <li><a class="item" href="release.html?state=all">
+        <div class="row"><span class="main"><span class="id">1.3.0</span> <span class="meta">esp32-s3</span></span><span class="end"><span class="st info"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Все устройства</span></span></div>
+        <div class="row meta"><span>новейший для всех</span><span class="end">19.12 10:46</span></div>
+        <div class="stacked" role="img" aria-label="Обновились: 2663, Откат: 37, Сбой: 39"><i class="confirmed" style="flex:2663 1 0;background-color:var(--ok-fill)"></i><i class="rolled_back" style="flex:37 1 0;background-color:var(--warn-fill)"></i><i class="failed" style="flex:39 1 0;background-color:var(--bad-fill)"></i></div>
+        <ul class="legend"><li><i class="sw" style="background:var(--ok-fill)"></i>Обновились<b>2&nbsp;663</b></li><li><i class="sw" style="background:var(--warn-fill)"></i>Откат<b>37</b></li><li><i class="sw" style="background:var(--bad-fill)"></i>Сбой<b>39</b></li></ul>
+      </a></li>
+      <li><a class="item" href="release.html?state=all">
+        <div class="row"><span class="main"><span class="id">2.4.1</span> <span class="meta">stm32f407</span></span><span class="end"><span class="st info"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Все устройства</span></span></div>
+        <div class="row meta"><span>новейший для всех</span><span class="end">26.12 10:59</span></div>
+        <div class="stacked" role="img" aria-label="Обновились: 814, Откат: 46, Сбой: 12"><i class="confirmed" style="flex:814 1 0;background-color:var(--ok-fill)"></i><i class="rolled_back" style="flex:46 1 0;background-color:var(--warn-fill)"></i><i class="failed" style="flex:12 1 0;background-color:var(--bad-fill)"></i></div>
+        <ul class="legend"><li><i class="sw" style="background:var(--ok-fill)"></i>Обновились<b>814</b></li><li><i class="sw" style="background:var(--warn-fill)"></i>Откат<b>46</b></li><li><i class="sw" style="background:var(--bad-fill)"></i>Сбой<b>12</b></li></ul>
+      </a></li>
+    </ul>
+  </section>
+
+  <section class="dash">
+    <h2>Версии на устройствах</h2>
+    <p class="sm muted">Весь реестр, по последнему сообщению устройства.</p>
+    <div class="panel pad">
+      <h3>esp32-s3</h3>
+      <ul class="bars">
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="esp32-s3, версия 1.4.0: устройств 7"><span class="id">1.4.0</span><span class="track-bar" aria-hidden="true"><i style="width:1%"></i></span><b>7</b></a></li>
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="esp32-s3, версия 1.3.0: устройств 2662"><span class="id">1.3.0</span><span class="track-bar" aria-hidden="true"><i style="width:100%"></i></span><b>2&nbsp;662</b></a></li>
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="esp32-s3, версия 1.2.0: устройств 648"><span class="id">1.2.0</span><span class="track-bar" aria-hidden="true"><i style="width:24%"></i></span><b>648</b></a></li>
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="esp32-s3, версия 1.1.0: устройств 31"><span class="id">1.1.0</span><span class="track-bar" aria-hidden="true"><i style="width:1%"></i></span><b>31</b></a></li>
+      </ul>
+      <h3>stm32f407</h3>
+      <ul class="bars">
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="stm32f407, версия 2.4.1: устройств 814"><span class="id">2.4.1</span><span class="track-bar" aria-hidden="true"><i style="width:100%"></i></span><b>814</b></a></li>
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="stm32f407, версия 2.4.0: устройств 621"><span class="id">2.4.0</span><span class="track-bar" aria-hidden="true"><i style="width:76%"></i></span><b>621</b></a></li>
+        <li><a class="bar" href="devices.html?view=filtered" aria-label="stm32f407, версия 2.3.0: устройств 35"><span class="id">2.3.0</span><span class="track-bar" aria-hidden="true"><i style="width:4%"></i></span><b>35</b></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="dash">
+    <div class="dash-head"><h2>Ошибки за 24 часа</h2><a class="tap" href="log.html?view=filtered">Все в журнале</a></div>
+    <p class="sm muted">Записей уровня «Ошибка» в журнале устройств: 30. Ниже три последние.</p>
+    <ul class="list log">
+      <li data-level="error"><a class="item" href="log.html?sheet=entry"><div class="row"><span class="main">Ошибка сервера</span><span class="meta end">28.12 13:45</span></div><div class="meta">сервис</div></a></li>
+      <li data-level="error"><a class="item" href="log.html?sheet=entry"><div class="row"><span class="main">Откат прошивки</span><span class="meta end">28.12 13:26</span></div><div class="meta id">WW-F4-001019 · 2.4.1 · selftest_failed</div></a></li>
+      <li data-level="error"><a class="item" href="log.html?sheet=entry"><div class="row"><span class="main">Откат прошивки</span><span class="meta end">28.12 12:28</span></div><div class="meta id">WW-F4-001611 · 2.4.1 · selftest_failed</div></a></li>
+    </ul>
+  </section>
+
+  <section class="dash" data-min="admin">
+    <h2>Безопасность</h2>
+    <p class="sm muted">События за 24 часа и действующие блокировки. Видит только admin. Подробный список открывается на компьютере.</p>
+    <div class="tiles">
+      <div class="tile "><b>11</b><span>Записей о попытках</span><small>адресов: 6</small></div>
+      <div class="tile "><b>5</b><span>Кончились блокировкой</span></div>
+      <div class="tile bad"><b>1</b><span>Попытки перехвата ключа</span></div>
+      <div class="tile "><b>3</b><span>Заблокированы сейчас</span></div>
+    </div>
+  </section>
+  </div>
+</main>
+<script src="assets/ui.js"></script>
+</body>
+</html>

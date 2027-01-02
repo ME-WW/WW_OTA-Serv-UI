@@ -57,6 +57,30 @@ a.item:active,button.item:active{background:var(--hover)}
 .log .msg{max-width:none;font-size:13px;margin-top:2px}
 .listfoot{display:flex;flex-direction:column;gap:var(--s2);align-items:stretch;text-align:center;font-size:13px;color:var(--text-2);margin-bottom:var(--s4)}
 
+/* ===== Дашборд (на одобрении): плитки в два столбца, все одной высоты ===== */
+.dash{margin-bottom:var(--s5)}
+.dash h2{margin-bottom:var(--s1)}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.dash-head a{flex:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--s2)}
+.tiles>.wide{grid-column:1/-1}
+.tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);color:var(--text);text-decoration:none;font-size:14px;line-height:1.35}
+.tile>b{font-family:var(--f-head);font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile>small{font-size:12px;color:var(--text-3)}
+.tile.ok>b{color:var(--ok)} .tile.warn>b{color:var(--warn)} .tile.bad>b{color:var(--bad)}
+a.tile:active,.tile-more:active,a.bar:active{background:var(--hover)}
+.tile-box{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.tile-box>.tile{flex:1;border:0;border-radius:0}
+.tile-more{display:flex;align-items:center;min-height:44px;padding:0 var(--s3);border-top:1px solid var(--line);font-size:13px}
+.item .stacked{height:8px;margin:var(--s2) 0}
+.item .legend{gap:var(--s1) var(--s3);font-size:12px}
+.bars{list-style:none;margin:0;padding:0}
+.bars+h3{margin-top:var(--s3)}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:var(--s3);align-items:center;min-height:44px;color:var(--text);text-decoration:none;border-radius:var(--r1)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.track-bar{height:8px;background:var(--idle-bg);border-radius:2px;overflow:hidden}
+.track-bar i{display:block;height:100%;background:var(--info-fill)}
+
 /* ===== Отборы ===== */
 .searchrow{display:flex;gap:var(--s2);margin-bottom:var(--s2)}
 .searchrow input{flex:1;min-width:0}

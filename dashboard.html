@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дашборд · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/log-data.js"></script>
+<script>
+/* ===== Дашборд (история 2.12, макет на одобрении): только то, что сервис знает; каждый блок ведёт в список с тем же отбором ===== */
+const DAY=1440;
+const online=d=>d.seen!=null&&d.seen<=DAY;
+const last=new Map();ATT.forEach(a=>{if(!last.has(a.serial))last.set(a.serial,a)});
+const count=f=>D.filter(f).length;
+const inState=s=>d=>(last.get(d.serial)||{}).state===s;
+const q=o=>esc(new URLSearchParams(o).toString());
+/* ссылка на экран с отбором: отбор уходит в адрес страницы */
+const link=(to,filter,cls,body)=>`<a class="${cls}" href="#${to}" data-q="${q(filter)}">${body}</a>`;
+const tile=(to,filter,value,label,hint='',kind='')=>link(to,filter,`tile ${value?kind:''}`,`<b>${fmt(value)}</b><span>${label}</span>${hint?`<small>${hint}</small>`:''}`);
+const section=(title,note,body)=>`<section class="dash"><div class="dash-head"><h2>${title}</h2>${note?`<p class="sm muted">${note}</p>`:''}</div>${body}</section>`;
+
+const devicesBlock=()=>{
+  const on=count(online),off=D.length-on,blocked=count(d=>d.status==='blocked');
+  return section('Устройства',`Всего в реестре: ${fmt(D.length)}. Молчащее устройство не считается неисправным: оно придёт за прошивкой само, когда выйдет на связь.`,
+    `<div class="tiles">${tile('devices',{},on,'На связи за 24 часа')}${tile('devices',{seen:'silent'},off,'Молчат дольше суток','о них известно только последнее сообщение')}${tile('devices',{seen:'all',status:'blocked'},blocked,'Заблокированы','во всём реестре')}</div>`);
+};
+const UPD=[['rolled_back','Откат','warn'],['failed','Сбой','bad'],['downloading','Скачивают'],['installing','Устанавливают'],['offered','Получили задание'],['confirmed','Обновились','ok']];
+const updatesBlock=()=>section('Последнее обновление','Устройства на связи за 24 часа, по состоянию последней попытки. Числа совпадают со вкладками списка устройств.',
+  `<div class="tiles six">${UPD.map(([s,label,kind])=>{
+    const here=count(d=>online(d)&&inState(s)(d)),away=count(d=>!online(d)&&inState(s)(d));
+    const waiting=ACTIVE.includes(s)?ATT.filter(a=>a.state===s&&last.get(a.serial)===a&&online(DEV.get(a.serial))&&stalled(a)).length:0;
+    const extra=(s==='rolled_back'||s==='failed')&&away?link('devices',{seen:'silent',state:s},'tile-more',`ещё ${fmt(away)} среди молчащих`):'';
+    return `<div class="tile-box">${tile('devices',{state:s},here,label,waiting?`без связи больше часа: ${fmt(waiting)}`:'',kind||'')}${extra}</div>`}).join('')}</div>`);
+
+/* то, что устройства получают сейчас: все тестовые релизы и новейший «для всех» каждой модели */
+const current=()=>{
+  const ready=R.filter(r=>r.status==='ready');
+  return MODELS.flatMap(m=>{const own=ready.filter(r=>r.model===m.code).sort(byCode);
+    return [...own.filter(r=>r.target==='group'),own.find(r=>r.target==='all')].filter(Boolean)});
+};
+const releasesBlock=()=>section('Релизы, которые сейчас выдаются',`Новейший «для всех» каждой модели и действующие тестовые. Только сообщившие результат: сколько устройств ещё получат релиз, сервис не знает. ${link('releases',{},'','Все релизы')}`,
+  table([['Релиз'],['Кому'],['Выпущен'],['Что сообщили устройства']],current().map(r=>{const c=countsOf(r);return{c:[
+    `<a class="id" href="#release" data-rel="${r.id}">${r.version}</a><span class="sub2">${r.model}</span>`,
+    r.target==='all'?targetBadge(r):`${targetBadge(r)}<span class="sub2">${esc(groupBy(r.group).name)}</span>`,
+    timeCell(r.date),
+    `<div class="dash-progress">${progress(c)}</div>`]}}),
+    {cls:'go',caption:'Релизы, которые сейчас выдаются',skel:3,emptyTitle:'Действующих релизов нет',emptyText:'Загрузите пакет прошивки.'}));
+
+/* версии по всему реестру: молчащее устройство остаётся на своей версии */
+const versionsBlock=()=>section('Версии на устройствах','Весь реестр, по последнему сообщению устройства.',
+  `<div class="panel pad">${MODELS.map(m=>{
+    const own=D.filter(d=>d.model===m.code&&d.version);if(!own.length)return '';
+    const by=new Map();own.forEach(d=>by.set(d.version,(by.get(d.version)||0)+1));
+    const max=Math.max(...by.values());
+    return `<h3>${m.code}</h3><ul class="bars">${[...by].sort((a,b)=>codeOf(m.code,b[0])-codeOf(m.code,a[0])).map(([v,n])=>
+      `<li>${link('devices',{seen:'all',hw_model:m.code,version:v},'bar',`<span class="id">${v}</span><span class="track-bar" aria-hidden="true"><i style="width:${Math.max(1,Math.round(n/max*100))}%"></i></span><b>${fmt(n)}</b>`)}</li>`).join('')}</ul>`}).join('')}</div>`);
+
+const errorsBlock=()=>{
+  const all=LOG.filter(e=>e.source!=='user'&&e.level==='error'&&e.at>=ago(DAY)).sort((a,b)=>b.at-a.at);
+  return section('Ошибки за 24 часа',`Записей уровня «Ошибка» в журнале устройств: ${fmt(all.length)}. ${link('log',{period:'24h',level:'error'},'','Открыть в журнале')}`,
+    all.length?`<div class="panel"><ul class="feed">${all.slice(0,6).map(e=>`<li>${link('log',{period:'24h',level:'error',entry:e.id},'',
+      `<time title="${dt(e.at)}">${short(e.at)}</time><span><b>${esc(label(e))}</b><span class="sm muted id">${esc([e.device_serial,e.release_version,e.details.error].filter(Boolean).join(' · '))}</span></span>`)}</li>`).join('')}</ul></div>`
+    :`<div class="panel">${blank('Ошибок нет','За 24 часа в журнале устройств нет записей уровня «Ошибка».')}</div>`);
+};
+
+/* числа совпадают с вымышленными записями security.html: там они объявлены внутри страницы */
+const SEC={events:11,addresses:6,locked:5,takeover:1,blocks:3};
+const securityBlock=()=>can('admin')?section('Безопасность','События за 24 часа и действующие блокировки. Видит только admin.',
+  `<div class="tiles">${tile('security',{period:'24h'},SEC.events,'Записей о попытках',`адресов: ${fmt(SEC.addresses)}`)}${tile('security',{period:'24h',outcome:'locked'},SEC.locked,'Кончились блокировкой')}${tile('security',{period:'24h',kind:'Попытка перехвата ключа'},SEC.takeover,'Попытки перехвата ключа','','bad')}${tile('security',{tab:'blocks'},SEC.blocks,'Заблокированы сейчас')}</div>`):'';
+
+const title=()=>head('Дашборд','',`Что с устройствами и релизами сейчас. <span class="fresh">${ic('spin')}${U.state==='stale'?'данные от 14:31':'обновляется раз в минуту'}</span>`);
+const skeleton=()=>`<div aria-busy="true" aria-label="Загрузка">${[3,6].map(n=>`<div class="dash"><div class="tiles ${n===6?'six':''}">${Array.from({length:n},()=>'<div class="tile"><div class="skel" style="width:40%;height:24px"></div><div class="skel" style="width:80%"></div></div>').join('')}</div></div>`).join('')}<div class="dash"><div class="panel pad">${[90,70,80,60].map(w=>`<div class="skel" style="width:${w}%;margin:14px 0"></div>`).join('')}</div></div></div>`;
+
+V.dashboard=['Дашборд','viewer','dashboard',()=>{
+  if(U.state==='load')return title()+skeleton();
+  if(U.state==='error')return title()+`<div class="panel">${blank('Не удалось загрузить данные','Сервер не ответил.','<button class="btn" data-do="retry">Повторить</button>')}</div>`;
+  if(U.state==='empty')return title()+`<div class="panel">${blank('Пока нечего показывать','Плата появится здесь, когда впервые получит ключ. Прошивку можно выпустить заранее.',go('Загрузить пакет','operator','upload'))}</div>`;
+  return title()+staleNote()+devicesBlock()+updatesBlock()+releasesBlock()+`<div class="dash-cols">${versionsBlock()}${errorsBlock()}</div>`+securityBlock()+
+    gap('сводка одним запросом','<p class="sec">Числа устройств сейчас можно получить только многими запросами <span class="id">GET /devices</span>. Нужен один запрос сводки. Отборов «молчат дольше суток» и «заблокированы» в <span class="id">GET /devices</span> нет.</p>');
+}];
+start('dashboard');
+</script>
+</body>
+</html>

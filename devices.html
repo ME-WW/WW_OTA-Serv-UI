@@ -11,8 +11,11 @@
 <script src="assets/ui.js"></script>
 <script>
 /* ===== Устройства: выходившие на связь за 24 часа. GET /api/v1/devices?seen_within=24h; поиск по номеру — по всему реестру ===== */
-const KEYS=['serial','hw_model','version','state'];
-const NAMES={serial:'Номер',hw_model:'Модель',version:'Версия',state:'Обновление'};
+/* seen и status — отборы, на которые ведёт дашборд: seen=all (весь реестр), seen=silent и status=blocked (в API пока нет) */
+const KEYS=['serial','hw_model','version','state','seen','status'];
+const NAMES={serial:'Номер',hw_model:'Модель',version:'Версия',state:'Обновление',seen:'Связь',status:'Устройство'};
+const VALUES={seen:{all:'весь реестр',silent:'молчат дольше 24 ч'},status:{blocked:'заблокированы'}};
+const inScope=d=>lf.seen==='all'?true:lf.seen==='silent'?!online(d):online(d);
 const DAY=1440;
 const lf={};KEYS.forEach(k=>lf[k]=Q.get(k)||'');
 let shown=50;
@@ -22,7 +25,7 @@ const online=d=>d.seen!=null&&d.seen<=DAY;
 const sn=()=>lf.serial.trim().toLowerCase();
 function matches(){
   const q=sn();
-  return D.filter(d=>(q?d.serial.toLowerCase().includes(q):online(d))&&(!lf.hw_model||d.model===lf.hw_model)&&(!lf.version||d.version===lf.version)&&(!lf.state||(last.get(d.serial)||{}).state===lf.state))
+  return D.filter(d=>(q?d.serial.toLowerCase().includes(q):inScope(d))&&(!lf.status||d.status===lf.status)&&(!lf.hw_model||d.model===lf.hw_model)&&(!lf.version||d.version===lf.version)&&(!lf.state||(last.get(d.serial)||{}).state===lf.state))
     .sort((a,b)=>(a.seen??1e9)-(b.seen??1e9));
 }
 function updateCell(d){
@@ -42,7 +45,7 @@ V.devices=['Устройства','viewer','devices',()=>{
   const ready=U.state!=='load'&&U.state!=='error';
   const total=D.filter(online).length;
   const tabs=[['','Все',''],['rolled_back','Откат',ic('back')],['failed','Сбой',ic('x')],['downloading','Скачивают',ic('down')],['installing','Устанавливают',ic('spin')],['offered','Получили задание',ic('box')],['confirmed','Обновились',ic('check')]];
-  const chips=KEYS.filter(k=>lf[k]).map(k=>[k,NAMES[k],k==='state'?ST[lf[k]][2]:lf[k],true]);
+  const chips=KEYS.filter(k=>lf[k]).map(k=>[k,NAMES[k],k==='state'?ST[lf[k]][2]:VALUES[k]?VALUES[k][lf[k]]||lf[k]:lf[k],true]);
   return head('Устройства','',
     'Кто выходил на связь за последние 24 часа. История обновлений — в <a href="#log">журнале устройств</a>.')+staleNote()+
   gap('итог последнего обновления в списке','<p class="sec">В <span class="id">Device</span> есть только незавершённый <span class="id">active_deployment</span>. Чтобы показывать откат и сбой в строке и отбирать по ним, нужно поле с последним деплойментом.</p>')+
@@ -51,8 +54,8 @@ V.devices=['Устройства','viewer','devices',()=>{
   <select data-lf="hw_model" aria-label="Модель">${opt('','Все модели',lf.hw_model)}${modelOpts(lf.hw_model)}</select>
   <select data-lf="version" aria-label="Версия">${opt('','Все версии',lf.version)}${VERSIONS.map(v=>opt(v,v,lf.version)).join('')}</select>${fresh()}</div>`+
   (chips.length?chipsHtml(chips,true):'')+
-  `<p class="sm muted" role="status">${!ready?'&nbsp;':sn()?`Поиск по всему реестру, включая молчащих дольше 24 часов. Найдено: ${fmt(current.length)}`:`На связи за 24 часа: ${fmt(total)}${chips.length?`. Подходит под отбор: ${fmt(current.length)}`:''}`}</p>`+
-  table([['Устройство'],['Модель'],['Версия'],['Последнее обновление'],['Последняя связь']],rows(current),{cls:'go',sticky:true,caption:'Устройства, выходившие на связь за 24 часа, недавние сверху',
+  `<p class="sm muted" role="status">${!ready?'&nbsp;':sn()?`Поиск по всему реестру, включая молчащих дольше 24 часов. Найдено: ${fmt(current.length)}`:lf.seen?`Найдено: ${fmt(current.length)}`:`На связи за 24 часа: ${fmt(total)}${chips.length?`. Подходит под отбор: ${fmt(current.length)}`:''}`}</p>`+
+  table([['Устройство'],['Модель'],['Версия'],['Последнее обновление'],['Последняя связь']],rows(current),{cls:'go',sticky:true,caption:lf.seen==='all'?'Все устройства реестра, недавние сверху':lf.seen==='silent'?'Устройства, молчащие дольше 24 часов, недавние сверху':'Устройства, выходившие на связь за 24 часа, недавние сверху',
     emptyTitle:'За 24 часа никто не выходил на связь',emptyText:'Молчащее устройство можно открыть: введите его серийный номер в поиске.',
     nomatch:sn()?blank('В реестре такого нет','Поиск шёл по всем устройствам списка, включая молчащие дольше 24 часов. Проверьте номер или уберите другие фильтры.','<button class="btn" data-do="reset">Сбросить фильтры</button>')
       :blank('За 24 часа таких нет','Здесь только те, кто выходил на связь за сутки. Любое известное сервису устройство найдётся по серийному номеру, прошлые попытки — в журнале.','<button class="btn" data-do="reset">Сбросить фильтры</button>'),
