@@ -48,6 +48,9 @@ a.item:active,button.item:active{background:var(--hover)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .row+.row{margin-top:6px}
 .row>.end{margin-left:auto}
+.row.acts{justify-content:flex-end;gap:var(--s2)}
+.btn.ico{width:48px;min-height:48px;padding:0;justify-content:center}
+.btn.ico .i{width:22px;height:22px;stroke-width:1.25}
 .main{font-weight:600}
 .meta{font-size:13px;color:var(--text-2)}
 .warnline{color:var(--warn)}

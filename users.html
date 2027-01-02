@@ -10,14 +10,23 @@
 <script src="assets/data.js"></script>
 <script src="assets/ui.js"></script>
 <script>
+/* действие значком: название в подсказке и для экранного диктора */
+const ib=(icon,label,dlg,arg,cls='')=>act(`<svg class="i" aria-hidden="true"><use href="#i-${icon}"/></svg>`,'admin',dlg,'sm ico '+cls,arg).replace('<button ',`<button title="${label}" aria-label="${label}: ${arg}" `);
 V.users=['Пользователи и токены','admin','users',()=>head('Пользователи',act('Добавить пользователя','admin','user','primary'))+
   table([['Эл. почта'],['Роль'],['Доступ'],['']],USERS.map(u=>{const self=u[0]===me();return{c:[u[0]+(self?' <span class="muted">(вы)</span>':''),
     `<select aria-label="Роль ${u[0]}" data-role-of="${u[0]}" ${self||u[2]?'disabled':''}>${['admin','operator','viewer'].map(x=>opt(x,x,u[1])).join('')}</select>`,
-    S(u[2]?'u_off':'u_on'),self?'<span class="sm muted">Свою запись изменить нельзя</span>':u[2]?act('Включить','admin','enable','sm',u[0]):act('Отключить','admin','disable','danger sm',u[0])],dim:!!u[2]}}),
+    S(u[2]?'u_off':'u_on'),self?'<span class="sm muted">Свою запись изменить и удалить нельзя</span>':`<span class="ibtns">${ib('a-pass','Сменить пароль','user-password',u[0])}${ib('a-totp','Сбросить второй фактор','user-totp',u[0])}${u[2]?ib('a-on','Включить','enable',u[0]):ib('a-off','Отключить','disable',u[0])}${ib('a-del','Удалить','user-delete',u[0],'danger')}</span>`],dim:!!u[2]}}),
   {skel:4,emptyTitle:'Других пользователей нет',emptyText:'Добавьте коллег и назначьте им роли.',emptyAction:act('Добавить пользователя','admin','user','primary')})+
   `<div class="head" style="margin:32px 0 8px"><div><h2>Токены для конвейера</h2><p class="sub">Позволяют загружать релизы без входа в панель.</p></div>${act('Выпустить токен','admin','token')}</div>`+
   table([['Название'],['Права'],['Действует до'],['']],[['ci-firmware','01.06.2027'],['bench-laptop','15.01.2027']].map(t=>({c:[`<span class="id">${t[0]}</span>`,'<span class="id">releases:write</span>',t[1],act('Отозвать','admin','revoke-token','danger sm',t[0])]})),
   {skel:2,emptyTitle:'Токенов нет',emptyText:'Выпустите токен, чтобы конвейер загружал пакеты сам.'})];
+/* удаление убирает строку из списка */
+let pending='';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dlg==='user-delete')pending=b.dataset.arg;
+  else if('ok' in b.dataset&&$('#dlg').dataset.id==='user-delete'){const i=USERS.findIndex(u=>u[0]===pending);if(i>=0){USERS.splice(i,1);render()}}
+});
 start('users');
 </script>
 </body>

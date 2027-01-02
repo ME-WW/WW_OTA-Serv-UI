@@ -49,7 +49,7 @@ a{color:var(--primary);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;z-index:50;background:var(--surface);padding:8px 16px}
 .skip:focus{left:216px}
-svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== Каркас ===== */
 .shell{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
@@ -59,12 +59,13 @@ svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .rail a{display:flex;align-items:center;gap:var(--s3);color:var(--rail-text);text-decoration:none;padding:8px var(--s3);border-radius:var(--r1);min-height:36px}
 .rail a:hover{background:var(--rail-on-bg);color:var(--rail-on)}
 .rail a[aria-current]{background:var(--rail-on-bg);color:var(--rail-on);font-weight:600;box-shadow:inset 3px 0 0 var(--rail-on)}
-.rail svg.i{width:18px;height:18px}
+.rail svg.i{width:18px;height:18px;stroke-width:1.25}
 .rail hr{border:0;border-top:1px solid var(--rail-on-bg);margin:var(--s3)}
 .rail .lab{font-size:12px;padding:0 var(--s3) var(--s1)}
 .me{margin-top:auto;padding:var(--s3);font-size:12px;border-top:1px solid var(--rail-on-bg)}
 .me b{display:block;color:var(--rail-on);font-weight:600;overflow-wrap:anywhere}
 .me a{padding:4px 0;min-height:0;display:inline-block}
+.me-link{font:inherit;color:inherit;background:none;border:0;padding:4px 0;margin-right:var(--s2);text-decoration:underline;cursor:pointer;display:inline-block}
 :root .rail :focus-visible{outline-color:#c9b6ff}
 main{padding:var(--s5) var(--s5) 96px;min-width:0;max-width:1440px;width:100%}
 
@@ -320,3 +321,6 @@ a.tile:hover,.bar:hover,.feed a:hover{background:var(--hover)}
 .feed time{flex:none;width:80px;font-size:12px;color:var(--text-3);padding-top:2px}
 .feed a>span{min-width:0} .feed b,.feed a>span>span{display:block;overflow-wrap:anywhere}
 @media (max-width:1180px){.tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-cols{grid-template-columns:minmax(0,1fr)}}
+.ibtns{display:flex;justify-content:flex-end;gap:var(--s2)}
+.btn.ico{width:34px;height:34px;padding:0}
+.btn.ico .i{width:18px;height:18px;stroke-width:1.25}
