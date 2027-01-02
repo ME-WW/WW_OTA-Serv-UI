@@ -98,13 +98,13 @@ const TRUSTED=[{address:'192.0.2.10',note:'Офис',by:'admin@example.test',sin
 const tabs=()=>`<div class="tabs" role="group" aria-label="Что показать">${[['events','События'],['blocks','Блокировки'],['rules','Правила']].map(x=>`<button data-tab="${x[0]}" aria-pressed="${tab===x[0]}">${x[1]}${x[0]==='blocks'?` (${BLOCKS.length})`:''}</button>`).join('')}</div>`;
 const simpleTable=(caption,cols,rows,empty)=>rows.length?`<div class="panel"><div class="tablewrap"><table><caption class="sr">${caption}</caption><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:`<div class="panel">${blank(empty,'')}</div>`;
 const blocksView=()=>head('Безопасность','<button class="btn primary" data-do="block">Заблокировать адрес</button>','Кто заблокирован сейчас и кому блокировка не грозит.')+tabs()+
-  '<h3>Заблокированы сейчас</h3>'+simpleTable('Действующие блокировки',['Кого','За что','С какого времени','До какого','Кто заблокировал',''],
+  '<h3 style="margin-bottom:8px">Заблокированы сейчас</h3>'+simpleTable('Действующие блокировки',['Кого','За что','С какого времени','До какого','Кто заблокировал',''],
     BLOCKS.map(b=>[`<span class="id">${esc(b.who)}</span><span class="msg">${b.type}</span>`,esc(b.why),dt(ago(b.since)),until(b.left),esc(b.by),`<button class="btn sm" data-unblock="${b.id}">Снять</button>`]),'Никто не заблокирован')+
   `<div class="head" style="margin-top:24px"><div><h3>Доверенные адреса</h3><p class="sm muted">Не блокируются по правилам для адресов. Учётные записи и коды блокируются как обычно.</p></div><div class="actions"><button class="btn" data-do="trust">Добавить адрес</button></div></div>`+
   simpleTable('Доверенные адреса',['Адрес','Пометка','Кто добавил','Когда',''],TRUSTED.map(x=>[`<span class="id">${esc(x.address)}</span>`,esc(x.note),esc(x.by),dt(ago(x.since)),`<button class="btn sm" data-untrust="${esc(x.address)}">Убрать</button>`]),'Доверенных адресов нет');
 const rulesView=()=>head('Безопасность','','За что блокировать, кого и на сколько. Изменения действуют сразу и записываются в действия пользователей.')+tabs()+
-  RULES.map(g=>`<h3>${g[0]}</h3>`+simpleTable(g[0],['За что','Кого','Сколько раз','За какое время','Блокировать на',''],
-    g[1].map(r=>[`${r[1]}${changedRule(r)?' <span class="st warn">Изменено</span>':''}`,r[2],cell(r,['Сколько раз','Раз в']),cell(r,['За какое время','Код живёт']),cell(r,['Блокировать на']),`<button class="btn sm" data-rule="${r[0]}">Изменить</button>`]),'')).join('');
+  RULES.map(g=>`<section class="sect rules"><h3>${g[0]}</h3>`+simpleTable(g[0],['За что','Кого','Сколько раз','За какое время','Блокировать на',''],
+    g[1].map(r=>[`${r[1]}${changedRule(r)?' <span class="st warn">Изменено</span>':''}`,r[2],cell(r,['Сколько раз','Раз в']),cell(r,['За какое время','Код живёт']),cell(r,['Блокировать на']),`<button class="btn sm" data-rule="${r[0]}">Изменить</button>`]),'')+'</section>').join('');
 function panel(id,title,body,ok){
   const d=$('#dlg');d.className='';d.dataset.id=id;
   d.innerHTML=`<div class="d-head"><h2 id="dlg-title">${title}</h2></div><div class="d-body">${body}<p class="sm" role="alert" id="err" style="color:var(--bad)"></p></div>
