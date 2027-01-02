@@ -13,9 +13,9 @@
 const MAP=[['Вход',['login','login-error','login-locked','totp-setup','totp','totp-error','expired']],
 ['Устройства',['devices','device','device-offline','device-waiting','device-rollback','device-failed','device-ok','device-blocked','device-new']],
 ['Релизы',['releases','release-history','release','release-test','release-bad','release-retired','upload','upload-target','upload-group','upload-progress','upload-ok','upload-ok-group','upload-unknown_model','upload-bad_signature','upload-unknown_key','upload-size_mismatch','upload-hash_mismatch','upload-bad_package','upload-conflict','upload-too_large']],
-['Группы и модели',['groups','group','group-new','models']],['История',['log','audit']],['Администрирование',['keys','users','forbidden']]];
+['Группы и модели',['groups','group','group-new','models']],['История',['log','audit']],['Администрирование',['security','keys','users','app-users','forbidden']]];
 V.index=['Все страницы','any','map',()=>`<main class="map" id="content"><h1>Прототип панели OTA</h1><p class="sec" style="margin-top:8px">Все данные вымышлены. Роль, тема и состояние данных задаются внизу и переносятся между страницами.</p>
-<div class="grid">${MAP.map(g=>`<section class="panel pad"><h2>${g[0]}</h2><ul>${g[1].map(id=>`<li><a href="#${id}">${REG[id][0]}</a></li>`).join('')}</ul></section>`).join('')}<section class="panel pad"><h2>Отдельные макеты</h2><ul><li><a href="security.html">Безопасность</a></li><li><a href="app-users/index.html">Пользователи приложения</a></li><li><a href="email/index.html">Письма</a></li><li><a href="mobile/index.html">Телефон</a></li></ul></section></div></main>`];
+<div class="grid">${MAP.map(g=>`<section class="panel pad"><h2>${g[0]}</h2><ul>${g[1].map(id=>`<li><a href="#${id}">${REG[id][0]}</a></li>`).join('')}</ul></section>`).join('')}<section class="panel pad"><h2>Отдельные макеты</h2><ul><li><a href="email/index.html">Письма</a></li><li><a href="mobile/index.html">Телефон</a></li></ul></section></div></main>`];
 start('index');
 </script>
 </body>

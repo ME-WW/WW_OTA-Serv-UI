@@ -13,9 +13,9 @@ const REG={
   ...Object.fromEntries(['unknown_model','bad_signature','unknown_key','size_mismatch','hash_mismatch','bad_package','conflict','too_large'].map(c=>['upload-'+c,['Загрузка: отказ, '+c,'upload']])),
   models:['Модели','models'],
   groups:['Группы','groups'],group:['Группа: состав','group'],'group-new':['Группа: новая','group'],
-  log:['Журнал устройств','log'],audit:['Действия пользователей','audit'],keys:['Ключи','keys'],users:['Пользователи и токены','users'],forbidden:['Нет прав','forbidden']
+  log:['Журнал устройств','log'],audit:['Действия пользователей','audit'],security:['Безопасность','security'],'app-users':['Пользователи приложения','app-users'],keys:['Ключи','keys'],users:['Пользователи и токены','users'],forbidden:['Нет прав','forbidden']
 };
-const PAGE_DEFAULT={index:'index',login:'login',devices:'devices',device:'device',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',keys:'keys',users:'users',forbidden:'forbidden'};
+const PAGE_DEFAULT={index:'index',login:'login',devices:'devices',device:'device',releases:'releases',release:'release',upload:'upload',models:'models',groups:'groups',group:'group',log:'log',audit:'audit',security:'security','app-users':'app-users',keys:'keys',users:'users',forbidden:'forbidden'};
 
 /* ===== Состояние прототипа: переносится между страницами в адресе ===== */
 const Q=new URLSearchParams(location.search);
@@ -190,7 +190,7 @@ let toastT;
 function toast(t){const l=$('#live');l.innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>l.innerHTML='',4000)}
 
 /* ===== Отрисовка ===== */
-const NAV=[['devices','Устройства','chip','viewer'],['releases','Релизы','layers','viewer'],['groups','Группы','group','viewer'],['models','Модели','box','viewer'],['log','Журнал устройств','list','viewer'],['audit','Действия пользователей','clock','viewer'],['keys','Ключи','key','admin','a'],['users','Пользователи','users','admin','a']];
+const NAV=[['devices','Устройства','chip','viewer'],['releases','Релизы','layers','viewer'],['groups','Группы','group','viewer'],['models','Модели','box','viewer'],['log','Журнал устройств','list','viewer'],['audit','Действия пользователей','clock','viewer'],['security','Безопасность','warn','admin','a'],['keys','Ключи','key','admin','a'],['users','Пользователи','users','admin','a'],['app-users','Пользователи приложения','users','admin','a']];
 function render(keepFocus){
   document.documentElement.dataset.theme=U.theme;
   let v=V[U.screen];

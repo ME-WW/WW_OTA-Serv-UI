@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пользователи приложения · OTA, прототип</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+const APP=[
+  {email:'anna.petrova@example.com',state:'active',created:'27.12.2026 18:04',last:'28.12.2026 09:12'},
+  {email:'new.owner@example.com',state:'unconfirmed',created:'26.12.2026 11:47',last:''},
+  {email:'service.team@example.com',state:'suspended',created:'20.12.2026 08:30',last:'22.12.2026 17:55'},
+  {email:'b.sokolov@example.com',state:'active',created:'14.12.2026 21:16',last:'27.12.2026 20:40'},
+  {email:'very.long.address.of.the.second.workshop@example.com',state:'active',created:'02.12.2026 10:05',last:''},
+];
+const STATES={active:['ok','dot','Активен'],suspended:['idle','lock','Приостановлен'],unconfirmed:['warn','clock','Почта не подтверждена']};
+let pending=0;
+const ask=(title,ok,cls,done,text)=>[title,'admin',email=>{pending=APP.findIndex(u=>u.email===email);if(pending<0)pending=0;return simple(`${title} ${esc(APP[pending].email)}?`,`<p>${text}</p>`,ok,cls,done)}];
+DLG['app-suspend']=ask('Приостановить','Приостановить','solid-danger','Пользователь приостановлен','Приложение сразу потеряет доступ, войти будет нельзя. Возобновить можно позже.');
+DLG['app-resume']=ask('Возобновить','Возобновить','primary','Пользователь возобновлён','Пользователь снова сможет войти в приложение с прежним паролем.');
+DLG['app-delete']=ask('Удалить','Удалить','solid-danger','Пользователь удалён','Учётная запись будет удалена, доступ прекратится сразу. Вернуть её нельзя. Записи в «Действиях пользователей» останутся.');
+V['app-users']=['Пользователи приложения','admin','app-users',()=>head('Пользователи приложения','',
+    'Регистрируются в мобильном приложении. Доступа к панели у них нет.')+
+  table([['Эл. почта'],['Состояние'],['Зарегистрирован'],['Последний вход'],['']],APP.map(u=>{const s=STATES[u.state];return{dim:u.state==='suspended',c:[
+    `<span style="display:block;max-width:230px;overflow-wrap:anywhere">${u.email}</span>`,`<span class="st ${s[0]}">${ic(s[1])}${s[2]}</span>`,u.created,u.last||'не входил',
+    `<span style="display:flex;flex-direction:column;gap:4px;align-items:stretch">${u.state==='suspended'?act('Возобновить','admin','app-resume','sm',u.email):act('Приостановить','admin','app-suspend','sm',u.email)} ${act('Удалить','admin','app-delete','sm danger',u.email)}</span>`]}}),
+    {caption:'Пользователи приложения',emptyTitle:'Пользователей приложения нет',emptyText:'Они появятся здесь после регистрации в мобильном приложении.'})];
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-ok]'))return;
+  const id=$('#dlg').dataset.id;
+  if(id==='app-delete')APP.splice(pending,1);
+  else if(id==='app-suspend')APP[pending].state='suspended';
+  else if(id==='app-resume')APP[pending].state='active';
+  else return;
+  render();
+});
+start('app-users');
+</script>
+</body>
+</html>
